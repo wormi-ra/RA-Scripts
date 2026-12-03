@@ -767,7 +767,7 @@ class Worms4MayhemSet(AchievementSet):
             trigger(always_false()),
         ))
 
-    @achievement()
+    @achievement(656322)
     def mine_all_mine(self, ach: Achievement):
         mission = Mission.STORY[10] # Mine All Mine
         ach.add_core(group(
@@ -781,7 +781,7 @@ class Worms4MayhemSet(AchievementSet):
             reset_if(~Worms4Mayhem.is_ingame()),
         ))
 
-    @achievement()
+    @achievement(656323)
     def ghost_hill_graveyard(self, ach: Achievement):
         mission = Mission.STORY[11] # Ghost Hill Graveyard
         enemies = [1, 2, 3, 4, 5, 6, 7, 8, 9]
@@ -802,126 +802,405 @@ class Worms4MayhemSet(AchievementSet):
             reset_if(~Worms4Mayhem.is_ingame()),
         ))
 
-    @achievement()
+    @achievement(656324)
     def tin_can_wally(self, ach: Achievement):
         mission = Mission.STORY[12] # Tin Can Wally
+        turns = 8
         ach.add_core(group(
             mission.on_start().with_hits(1),
             trigger(mission.on_complete()),
             reset_if(
                 (Worms4Mayhem.current_team() == 0x0) &
                 (XData.on_value_increased("TurnTimeRemaining"))
-            ).with_hits(9),
+            ).with_hits(turns + 1),
             reset_if(~Worms4Mayhem.is_ingame()),
         ))
+        # Turn counter
+        ach.add_alt(group(
+            always_false(),
+            measured_if(mission.on_start().with_hits(1)),
+            measured(
+                (Worms4Mayhem.current_team() == 0x0) &
+                (XData.on_value_increased("TurnTimeRemaining"))
+            ).with_hits(turns),
+        ))
+        ach.add_alt(
+            trigger(always_true())
+        )
 
-    @achievement()
+    @achievement(656325)
     def doom_canyon(self, ach: Achievement):
         mission = Mission.STORY[13] # Doom Canyon
+        enemies = [1, 2, 3, 4, 5]
         ach.add_core(group(
             mission.on_start().with_hits(1),
+            XData.get_value("Girder.TotalNumberPlaced") == value(0),
             trigger(mission.on_complete()),
+            *[
+                reset_if(
+                    (Worm(enemy).get_instance().animation_state != 0x8) & # Drowning
+                    Worm(enemy).get_instance().on_death()
+                )
+                for enemy in enemies
+            ],
+            reset_if(
+                (Worm(0).get_instance().using_parachute() == 1)
+            ),
             reset_if(~Worms4Mayhem.is_ingame()),
         ))
 
-    @achievement()
+    @achievement(656326)
     def high_noon_hijinx(self, ach: Achievement):
         mission = Mission.STORY[14] # High Noon Hijinx
         ach.add_core(group(
             mission.on_start().with_hits(1),
             trigger(mission.on_complete()),
+            reset_next_if(XData.get_value("Crate.Index") == 0x7).with_hits(1), # Gate blown up
+            reset_if(XData.get_value("Trigger.Index") == 0x1), # Spotted
+            reset_if(
+                (delta(XData.get_value("Crate.Index")) == 0x7) &
+                (XData.get_value("Crate.Index") < 0x7)
+            ),
             reset_if(~Worms4Mayhem.is_ingame()),
         ))
 
-    @achievement()
+    @achievement(656327)
     def turkish_delights(self, ach: Achievement):
         mission = Mission.STORY[15] # Turkish Delights
+        baddies = [3, 4, 6]
+        chokeys = [8, 9, 10]
         ach.add_core(group(
+            # mission.is_loaded(),
+            # XData.get_value("ElapsedRoundTime") > 0x0,
+            # *[
+            #     (Worm(baddie).get_instance().is_active == 1).with_hits(1)
+            #     for baddie in baddies
+            # ],
+            # *[
+            #     add_hits(
+            #         (delta(Worm(baddie).get_instance().is_active) == 1) &
+            #         (Worm(baddie).get_instance().is_active == 0) &
+            #         (delta(Worm(chokey).get_instance().is_active) == 0) &
+            #         (Worm(chokey).get_instance().is_active == 1)
+            #     ).with_hits(1)
+            #     for baddie, chokey in zip(baddies, chokeys)
+            # ],
+            # trigger(always_false()).with_hits(3),
             mission.on_start().with_hits(1),
             trigger(mission.on_complete()),
+            reset_if(
+                group(*[
+                    or_next(Worm(baddie).get_instance().is_active == 0)
+                    for baddie in baddies
+                ]) &
+                XData.on_value_changed("CurrentTeamIndex")
+            ),
             reset_if(~Worms4Mayhem.is_ingame()),
         ))
 
-    @achievement()
+    @achievement(656328)
     def no_room_for_error(self, ach: Achievement):
         mission = Mission.STORY[16] # No Room For Error
+        weapons = [Weapons.SHOTGUN, Weapons.SNIPER, Weapons.BAZOOKA, Weapons.GRENADE]
         ach.add_core(group(
             mission.on_start().with_hits(1),
             trigger(mission.on_complete()),
+            *[
+                reset_if(Inventory.on_ammo_decrease(weapon, 0, Inventory.InventoryType.ALLIANCE)).with_hits(2)
+                for weapon in weapons
+            ],
             reset_if(~Worms4Mayhem.is_ingame()),
         ))
 
-    @achievement()
+    @achievement(656329)
     def carpet_capers(self, ach: Achievement):
         mission = Mission.STORY[17] # Carpet Capers
+        crates = [1, 2, 3, 4, 5, 6, 7, 8, 9]
         ach.add_core(group(
             mission.on_start().with_hits(1),
             trigger(mission.on_complete()),
             reset_if(~Worms4Mayhem.is_ingame()),
         ))
+        ach.add_alt(group(
+            pause_if(XData.get_value("ElapsedRoundTime") == 0x0),
+            measured_if(mission.on_start()).with_hits(1),
+            *[
+                add_hits(
+                    (delta(XData.get_value("Crate.Index")) != crate) &
+                    (XData.get_value("Crate.Index") == crate)
+                ).with_hits(1)
+                for crate in crates
+            ],
+            measured(always_false()).with_hits(len(crates)),
+        ))
+        ach.add_alt(group(
+            always_false(),
+            pause_if(XData.get_value("ElapsedRoundTime") == 0x0),
+            *[
+                add_hits(
+                    (delta(XData.get_value("Crate.Index")) != crate) &
+                    (XData.get_value("Crate.Index") == crate)
+                ).with_hits(1)
+                for crate in crates
+            ],
+            pause_if(always_false()).with_hits(len(crates)),
+            reset_if(XData.get_value("CurrentTeamIndex") != 0x0),
+        ))
+        ach.add_alt(group(
+            trigger(always_false())
+        ))
 
-    @achievement()
+    @achievement(656330)
     def traitorous_waters(self, ach: Achievement):
         mission = Mission.STORY[18] # Traitorous Waters
+        villagers = [1, 2, 3, 4, 5, 6, 7, 8, 9]
         ach.add_core(group(
-            mission.on_start().with_hits(1),
+            mission.is_loaded(),
+            Worm(1).get_instance().is_active == 1, # villager 1 is always the first to die
             trigger(mission.on_complete()),
-            reset_if(~Worms4Mayhem.is_ingame()),
         ))
 
-    @achievement()
+    @achievement(656331)
     def gibbon_take(self, ach: Achievement):
         mission = Mission.STORY[19] # Gibbon Take
+        player = Worm(0).get_instance()
         ach.add_core(group(
             mission.on_start().with_hits(1),
             trigger(mission.on_complete()),
+            reset_if(XData.on_value_decreased("Jetpack.Fuel")),
+            reset_if(player.using_icarus == 1),
             reset_if(~Worms4Mayhem.is_ingame()),
         ))
 
-    @achievement()
+    @achievement(656332)
     def fast_food_dino(self, ach: Achievement):
         mission = Mission.STORY[20] # Fast Food Dino
         ach.add_core(group(
-            mission.on_start().with_hits(1),
+            mission.is_loaded(),
+            (
+                (XData.get_value("Crate.Index") != 9) |
+                (XData.get_value("Jetpack.Fuel") >= (250 * 500))
+            ),
+            trigger(XData.get_value("Jetpack.Fuel") >= (250 * 500)),
             trigger(mission.on_complete()),
-            reset_if(~Worms4Mayhem.is_ingame()),
         ))
 
-    @achievement()
+    @achievement(656333)
     def escape_from_tree_rex(self, ach: Achievement):
         mission = Mission.STORY[21] # Escape From Tree-Rex
         ach.add_core(group(
             mission.on_start().with_hits(1),
             trigger(mission.on_complete()),
+            reset_if(Worm(0).get_instance().using_icarus == 1),
             reset_if(~Worms4Mayhem.is_ingame()),
         ))
 
-    @achievement()
+    @achievement(656334)
     def chute_to_victory(self, ach: Achievement):
         mission = Mission.STORY[22] # Chute To Victory
+        enemies = [1, 2, 3, 4]
         ach.add_core(group(
-            mission.on_start().with_hits(1),
-            trigger(mission.on_complete()),
+            reset_if(
+                (XData.get_value("ActiveWormIndex") == 0) &
+                (Worm(0).get_instance().equipped_weapon == Weapons.FIRE_PUNCH) &
+                Worm.on_attack()
+            ),
             reset_if(~Worms4Mayhem.is_ingame()),
         ))
+        # Kill counter
+        ach.add_alt(group(
+            measured_if(mission.on_start().with_hits(1)),
+            *(
+                add_hits(
+                    Worm(enemy).get_instance().on_death()
+                ).with_hits(1)
+                for enemy in enemies
+            ),
+            measured(always_false()).with_hits(len(enemies)),
+            mission.on_complete()
+        ))
+        # Challenge indicator (never trigger)
+        ach.add_alt(group(
+            mission.on_start().with_hits(1),
+            trigger(always_false()),
+        ))
 
-    @achievement()
+    @achievement(656335)
     def the_land_that_worms_forgot(self, ach: Achievement):
         mission = Mission.STORY[23] # The Land That Worms Forgot
+        players = [0, 1, 2]
         ach.add_core(group(
             mission.on_start().with_hits(1),
             trigger(mission.on_complete()),
+            reset_next_if(
+                (delta(XData.get_value("CurrentTeamIndex")) == 1) &
+                (XData.get_value("CurrentTeamIndex") == 0)
+            ).with_hits(1),
+            and_next(XData.get_value("CurrentTeamIndex") == 1),
+            *(
+                add_source(Worm(id).get_instance().is_alien)
+                for id in players
+            ),
+            reset_if(value(0) != value(len(players))),
             reset_if(~Worms4Mayhem.is_ingame()),
         ))
 
-    @achievement()
+    @achievement(656336)
     def valley_of_the_dinoworms(self, ach: Achievement):
         mission = Mission.STORY[24] # Valley Of The Dinoworms
+        enemies = [5, 6, 7, 8, 9, 10, 11, 12, 13]
+        sentry_target = Memory.LAST_PLACED_SENTRY_GUN >> dword(0x7c)
         ach.add_core(group(
-            mission.on_start().with_hits(1),
-            trigger(mission.on_complete()),
+            *(
+                reset_if(
+                    (Memory.LAST_PLACED_SENTRY_GUN == 0x0) |
+                    (sentry_target == 0xffffffff) &
+                    Worm(enemy).get_instance().on_death()
+                )
+                for enemy in enemies
+            ),
             reset_if(~Worms4Mayhem.is_ingame()),
         ))
+        # Kill counter
+        ach.add_alt(group(
+            measured_if(mission.on_start().with_hits(1)),
+            *(
+                add_hits(
+                    (Memory.LAST_PLACED_SENTRY_GUN != 0x0) &
+                    (sentry_target != 0xffffffff) &
+                    Worm(enemy).get_instance().on_death()
+                ).with_hits(1)
+                for enemy in enemies
+            ),
+            measured(always_false()).with_hits(len(enemies)),
+            mission.on_complete()
+        ))
+        # Challenge indicator (never trigger)
+        ach.add_alt(group(
+            mission.on_start().with_hits(1),
+            trigger(always_false()),
+        ))
+
+    ####################
+    # Multiplayer      #
+    ####################
+
+    @achievement()
+    def multiplayer_wormwigs(self, ach: Achievement):
+        return Worms4Mayhem.generate_multiplayer_challenge(
+            ach,
+            scheme_name="FETXT.Scheme.MegaPower",
+            land_name="Multi.WormwigsBigRigJig",
+            skill=5,
+            player_worms=4,
+            enemy_worms=4,
+            wormpot=[]
+        )
+
+    @achievement()
+    def multiplayer_specialists(self, ach: Achievement):
+        return Worms4Mayhem.generate_multiplayer_challenge(
+            ach,
+            scheme_name="FE.Scheme.Allaction",
+            land_name="Multi.ReSubmission",
+            skill=5,
+            player_worms=4,
+            enemy_worms=4,
+            wormpot=[
+                Wormpot.Effect.SPECIALISTS,
+                Wormpot.Effect.WIND_AFFECTS_ALL,
+                Wormpot.Effect.MINE_RESPAWN,
+            ]
+        )
+
+    @achievement()
+    def multiplayer_mystery(self, ach: Achievement):
+        return Worms4Mayhem.generate_multiplayer_challenge(
+            ach,
+            scheme_name="FETXT.Scheme.Mystery",
+            land_name="Multi.ThisGameDoesDragon",
+            skill=5,
+            player_worms=4,
+            enemy_worms=4,
+            wormpot=[
+                Wormpot.Effect.CRATES_EVERYWHERE,
+                Wormpot.Effect.MAX_HEALTH_DROPS,
+                Wormpot.Effect.SUPER_SECRET_WEAPONS,
+            ]
+        )
+
+    @achievement()
+    def multiplayer_holy_grail(self, ach: Achievement):
+        return Worms4Mayhem.generate_multiplayer_challenge(
+            ach,
+            scheme_name="FETXT.Scheme.HolyGrail",
+            land_name="Multi.NiceToSiege",
+            skill=5,
+            player_worms=6,
+            enemy_worms=6,
+            wormpot=[
+                Wormpot.Effect.DOUBLE_DAMAGE,
+                Wormpot.Effect.SUPER_EXPLOSIVES,
+                Wormpot.Effect.SUPER_CLUSTERS,
+            ]
+        )
+
+    @achievement()
+    def multiplayer_dim_mak(self, ach: Achievement):
+        return Worms4Mayhem.generate_multiplayer_challenge(
+            ach,
+            scheme_name="FETXT.Scheme.Darksider",
+            land_name="Multi.DoomCanyon",
+            skill=1,
+            player_worms=1,
+            enemy_worms=6,
+            wormpot=[
+                Wormpot.Effect.DIM_MAK,
+                Wormpot.Effect.SLIPPY_MODE,
+                Wormpot.Effect.QUICK_WALK,
+            ]
+        )
+
+    @achievement()
+    def multiplayer_shopping(self, ach: Achievement):
+        return Worms4Mayhem.generate_multiplayer_challenge(
+            ach,
+            scheme_name="FE.Scheme.Shopping",
+            land_name="Multi.CarpetCapers",
+            skill=1,
+            player_worms=1,
+            enemy_worms=6,
+            wormpot=[
+                Wormpot.Effect.WORMS_ONLY_DROWN,
+                Wormpot.Effect.CRATES_EVERYWHERE,
+                Wormpot.Effect.MINE_RESPAWN,
+            ]
+        )
+
+    @achievement()
+    def multiplayer_homelands(self, ach: Achievement):
+        return Worms4Mayhem.generate_multiplayer_challenge(
+            ach,
+            scheme_name="FETXT.Scheme.Rootnshoot",
+            land_name="Multi.Fort.*",
+            skill=5,
+            player_worms=4,
+            enemy_worms=4,
+            wormpot=[]
+        )
+
+    @achievement()
+    def multiplayer_survivor(self, ach: Achievement):
+        return Worms4Mayhem.generate_multiplayer_challenge(
+            ach,
+            gamemode="Survivor",
+            scheme_name="FE.Scheme.Pro",
+            land_name="Multi.Hold.S",
+            skill=5,
+            player_worms=4,
+            enemy_worms=4,
+            wormpot=[]
+        )
 
     ####################
     # Leaderboards     #

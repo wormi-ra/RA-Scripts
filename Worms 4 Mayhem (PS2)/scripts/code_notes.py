@@ -1,4 +1,5 @@
 import json
+import csv
 
 BASE_ADDR = 0xde74c0
 
@@ -6,16 +7,25 @@ if __name__=="__main__":
     output = []
     with open("data/20526-Notes.json") as file:
         notes = json.load(file)
+    with open('data/xdata.csv', newline='') as csvfile:
+        xdata = {
+            int(row["address"], 16): row["key"]
+            for row in csv.DictReader(csvfile)
+        }
     for note in notes:
         addr = int(note["Address"], 16)
         if addr not in range(BASE_ADDR, BASE_ADDR + 8000*4):
             continue
+        key = xdata[addr]
         offset = addr - BASE_ADDR
-        lines: list[str] = note["Note"].splitlines()
-        lines[0] = f"{hex(offset)} = {lines[0].replace('] Hashmap | ', '] ')}"
-        for i in range(len(lines)):
-            prefix = "." if lines[i][0] == "." else "+"
-            lines[i] = f"{prefix * 2}{lines[i]}"
+        lines = [
+            f"++{hex(offset)} = [32-bit Pointer] {key} | ${hex(addr)}"
+        ]
+        # lines: list[str] = note["Note"].splitlines()
+        # lines[0] = f"{hex(offset)} = {lines[0].replace('] Hashmap | ', '] ')}"
+        # for i in range(len(lines)):
+        #     prefix = "." if lines[i][0] == "." else "+"
+        #     lines[i] = f"{prefix * 2}{lines[i]}"
         output += lines
     with open("output/chungus.txt", "w") as file:
         file.write(

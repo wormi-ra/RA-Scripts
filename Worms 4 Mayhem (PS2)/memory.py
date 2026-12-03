@@ -3,9 +3,9 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class Memory:
-    SET_CREATED_WITH_THE_HELP_OF_PYCHEEVOS_SCRIPTS = (0x000001)
+    SET_CREATED_WITH_THE_HELP_OF_PYCHEEVOS_SCRIPTS = (0x000000)
     """
-    [Notes] Set created with the help of PyCheevos scripts
+    [General Game Notes] Set created with the help of PyCheevos scripts
     See github below for source code and further information
     https://github.com/wormi-ra/RA-Scripts/tree/main/Worms%204%20Mayhem%20(PS2)
 
@@ -28,6 +28,18 @@ class Memory:
 
     0x28 = 1.0x Speed
     0x14 = 0.5x Speed (50 FPS Patch)
+    """
+
+    LAST_PLACED_SENTRY_GUN = dword(0x5aa2ec)
+    """
+    [32-bit Pointer] Last Placed Sentry Gun
+    0x0 = No sentry gun placed
+    +0x78 = [32-bit] Sentry Health
+    . 0x4b = Full Health (75)
+    . Can go negative
+    +0x7c = [32-bit] Target Worm ID
+    . 0xffffffff = None
+    . 0x0-0xf = Target Worm ID
     """
 
     LANGUAGE = byte(0x5c77c4)
@@ -64,6 +76,11 @@ class Memory:
     """
 
     STATE_LOADING = dword(0x6f719c)
+    """
+    [32-bit] [Boolean] State | Loading
+    0x0 = Not Loading
+    0x1 = Loading
+    """
 
     XDATARESOURCEMANAGER = dword(0x6f7910)
     """
@@ -71,7 +88,8 @@ class Memory:
     +0x18 = [32-bit Pointer] Pointer to Hashmap
     ++0x0 = [8000x4 bytes] [Array] XDataResource Hashmap
     .. Array of 8000 32-bit pointers in a deterministic order based on their key name
-    .. Should always point to $0xde74c0
+    .. Should always point to $0xde74c0 with a regular PCSX2 config
+    .. but some users seems to have the address shifted in some cases so we have to use this base pointer
     .. Some pointers can be null because there is more reserved slots than actual keys
     .. Dump of all keys with their associated base pointers:
     .. https://github.com/wormi-ra/RA-Scripts/blob/main/Worms%204%20Mayhem%20(PS2)/data/xdata.csv
@@ -81,7 +99,409 @@ class Memory:
     ++|+++0x0 = [ASCII] Key String
     ++|++0x1c = [32-bit] Data
     ..... Can be a pointer or a value depending on resource type
-    ..... See individual code notes at $0xde74c0 - $0xdef1c0
+    ..... Individual code notes are duplicated at $0xde74c0 - $0xdef1c0 for convenience
+    ++0x14 = [32-bit Pointer] Story.DestructAndServe | $0xde74d4
+    ++0x88 = [32-bit Pointer] Lock.Tash.Afro.B | $0xde7548
+    ++0x9c = [32-bit Pointer] Lock.Tash.Afro.G | $0xde755c
+    ++0xd0 = [32-bit Pointer] Lock.Tash.Afro.R | $0xde7590
+    ++0xe4 = [32-bit Pointer] Lock.Hat.Punk.Y | $0xde75a4
+    ++0xe8 = [32-bit Pointer] C.Story.TinCanWally | $0xde75a8
+    ++0x210 = [32-bit Pointer] Lock.Face.NHS | $0xde76d0
+    ++0x2a0 = [32-bit Pointer] Crate.Index | $0xde7760
+    ++0x2d0 = [32-bit Pointer] Lock.Scheme.RootNShoot | $0xde7790
+    ++0x310 = [32-bit Pointer] Lock.Hat.Spacesuit | $0xde77d0
+    ++0x34c = [32-bit Pointer] Lock.T.Story.TurkishDelights | $0xde780c
+    ++0x350 = [32-bit Pointer] Lock.T.Challenge.CrateCollect | $0xde7810
+    ++0x394 = [32-bit Pointer] Lock.T.Story.Saboteurs | $0xde7854
+    ++0x414 = [32-bit Pointer] Lock.Story.Saboteurs | $0xde78d4
+    ++0x418 = [32-bit Pointer] C.Story.MineAllMine | $0xde78d8
+    ++0x430 = [32-bit Pointer] Jetpack.Fuel | $0xde78f0
+    ++0x450 = [32-bit Pointer] Airstrike.TargetPoint | $0xde7910
+    ++0x49c = [32-bit Pointer] Lock.Sound.Gameshow | $0xde795c
+    ++0x4c8 = [32-bit Pointer] Lock.T.Story.NoRoomForError | $0xde7988
+    ++0x558 = [32-bit Pointer] C.Story.CrateEscape | $0xde7a18
+    ++0x56c = [32-bit Pointer] Lock.Tash.Cowboy.Bk | $0xde7a2c
+    ++0x578 = [32-bit Pointer] Lock.Weapon.IcarusPotion | $0xde7a38
+    ++0x610 = [32-bit Pointer] Lock.Hat.Arabian.D | $0xde7ad0
+    ++0x624 = [32-bit Pointer] Lock.Hat.Party | $0xde7ae4
+    ++0x648 = [32-bit Pointer] Lock.Hat.Arabian.R | $0xde7b08
+    ++0x64c = [32-bit Pointer] Lock.Map.Saboteurs | $0xde7b0c
+    ++0x65c = [32-bit Pointer] Lock.Hat.Arabian.W | $0xde7b1c
+    ++0x6cc = [32-bit Pointer] Awards | $0xde7b8c
+    ++0x6d0 = [32-bit Pointer] C.Story.CarpetCapers | $0xde7b90
+    ++0x6d8 = [32-bit Pointer] Lock.Story.DestructAndServe | $0xde7b98
+    ++0x710 = [32-bit Pointer] WXD.Level.Current | $0xde7bd0
+    ++0x72c = [32-bit Pointer] Lock.T.Challenge.JetPack | $0xde7bec
+    ++0x730 = [32-bit Pointer] Lock.Map.HoldUntil | $0xde7bf0
+    ++0x748 = [32-bit Pointer] Lock.Tash.Cowboy.B | $0xde7c08
+    ++0x75c = [32-bit Pointer] Lock.Tash.Cowboy.G | $0xde7c1c
+    ++0x794 = [32-bit Pointer] Lock.Hands.Pirate | $0xde7c54
+    ++0x80c = [32-bit Pointer] Lock.Face.Rayban2 | $0xde7ccc
+    ++0x848 = [32-bit Pointer] Lock.Hat.Wizard.Gr | $0xde7d08
+    ++0x854 = [32-bit Pointer] Lock.Sound.Wizard | $0xde7d14
+    ++0x860 = [32-bit Pointer] HUD.Counter.Value | $0xde7d20
+    ++0x8c8 = [32-bit Pointer] Lock.Scheme.Darksider | $0xde7d88
+    ++0x910 = [32-bit Pointer] Lock.T.Story.WindyWizard | $0xde7dd0
+    ++0x930 = [32-bit Pointer] Lock.Map.GhostHill | $0xde7df0
+    ++0xaec = [32-bit Pointer] C.Challenge.JetPack | $0xde7fac
+    ++0xb00 = [32-bit Pointer] C.Challenge.SSheep | $0xde7fc0
+    ++0xb48 = [32-bit Pointer] FCS.GameOver | $0xde8008
+    ++0xb90 = [32-bit Pointer] Lock.Sound.Scott | $0xde8050
+    ++0xbf8 = [32-bit Pointer] C.Challenge.Shotgun | $0xde80b8
+    ++0xc0c = [32-bit Pointer] Lock.Weapon.InflatableScouser | $0xde80cc
+    ++0xca4 = [32-bit Pointer] C.Story.ChuteToVictory | $0xde8164
+    ++0xcec = [32-bit Pointer] RoundTimeRemaining | $0xde81ac
+    ++0xd40 = [32-bit Pointer] Lock.Deathmatch.10 | $0xde8200
+    ++0xde4 = [32-bit Pointer] Lock.Face.Matrix | $0xde82a4
+    ++0xea4 = [32-bit Pointer] Lock.Hat.Baseball.Gy | $0xde8364
+    ++0xeb8 = [32-bit Pointer] Lock.Story.DoomCanyon | $0xde8378
+    ++0xf4c = [32-bit Pointer] Story.Saboteurs | $0xde840c
+    ++0xf8c = [32-bit Pointer] Lock.Hat.AmericanFootball.S | $0xde844c
+    ++0xfa4 = [32-bit Pointer] Lock.Hat.AmericanFootball.Y | $0xde8464
+    ++0x100c = [32-bit Pointer] C.Challenge.Icarus | $0xde84cc
+    ++0x1014 = [32-bit Pointer] DamagedWorm.Id | $0xde84d4
+    ++0x1050 = [32-bit Pointer] Lock.Face.3D | $0xde8510
+    ++0x108c = [32-bit Pointer] Lock.T.Challenge.Icarus | $0xde854c
+    ++0x1098 = [32-bit Pointer] Lock.Hat.Baseball.Pe | $0xde8558
+    ++0x10cc = [32-bit Pointer] PersistStats | $0xde858c
+    ++0x10d8 = [32-bit Pointer] RoundStats | $0xde8598
+    ++0x1110 = [32-bit Pointer] Lock.Hat.Wizard | $0xde85d0
+    ++0x1114 = [32-bit Pointer] C.Story.StormTheCastle | $0xde85d4
+    ++0x1124 = [32-bit Pointer] Lock.Face.XRay | $0xde85e4
+    ++0x1178 = [32-bit Pointer] Lock.Sound.BluesMan | $0xde8638
+    ++0x118c = [32-bit Pointer] Lock.Map.TurkishDelights | $0xde864c
+    ++0x1250 = [32-bit Pointer] C.Story.DinerMight | $0xde8710
+    ++0x1318 = [32-bit Pointer] C.Story.DestructAndServe | $0xde87d8
+    ++0x1374 = [32-bit Pointer] Lock.Sound.Wiseworm | $0xde8834
+    ++0x138c = [32-bit Pointer] C.Story.TurkishDelights | $0xde884c
+    ++0x1410 = [32-bit Pointer] Lock.Scheme.Standard | $0xde88d0
+    ++0x142c = [32-bit Pointer] Lock.Scheme.KitchenSink | $0xde88ec
+    ++0x14d0 = [32-bit Pointer] Lock.Map.LandWormsForgot | $0xde8990
+    ++0x14fc = [32-bit Pointer] Lock.Hat.Afro | $0xde89bc
+    ++0x1584 = [32-bit Pointer] Lock.T.Deathmatch.1 | $0xde8a44
+    ++0x1588 = [32-bit Pointer] Lock.Set.Professor | $0xde8a48
+    ++0x158c = [32-bit Pointer] Lock.T.Deathmatch.2 | $0xde8a4c
+    ++0x1590 = [32-bit Pointer] Lock.T.Deathmatch.3 | $0xde8a50
+    ++0x1598 = [32-bit Pointer] Lock.T.Deathmatch.4 | $0xde8a58
+    ++0x159c = [32-bit Pointer] Lock.T.Deathmatch.5 | $0xde8a5c
+    ++0x15a0 = [32-bit Pointer] Lock.T.Deathmatch.6 | $0xde8a60
+    ++0x15a4 = [32-bit Pointer] Lock.T.Deathmatch.7 | $0xde8a64
+    ++0x15a8 = [32-bit Pointer] Lock.T.Deathmatch.8 | $0xde8a68
+    ++0x15ac = [32-bit Pointer] Lock.T.Deathmatch.9 | $0xde8a6c
+    ++0x15d4 = [32-bit Pointer] Lock.Map.GibbonTake | $0xde8a94
+    ++0x1604 = [32-bit Pointer] C.Deathmatch.1 | $0xde8ac4
+    ++0x1608 = [32-bit Pointer] C.Deathmatch.2 | $0xde8ac8
+    ++0x160c = [32-bit Pointer] C.Deathmatch.3 | $0xde8acc
+    ++0x1610 = [32-bit Pointer] C.Deathmatch.4 | $0xde8ad0
+    ++0x1614 = [32-bit Pointer] C.Deathmatch.5 | $0xde8ad4
+    ++0x1618 = [32-bit Pointer] C.Deathmatch.6 | $0xde8ad8
+    ++0x161c = [32-bit Pointer] C.Deathmatch.7 | $0xde8adc
+    ++0x1620 = [32-bit Pointer] C.Deathmatch.8 | $0xde8ae0
+    ++0x1624 = [32-bit Pointer] C.Deathmatch.9 | $0xde8ae4
+    ++0x1688 = [32-bit Pointer] Lock.Map.NoRoomForError | $0xde8b48
+    ++0x1764 = [32-bit Pointer] Lock.T.Story.TinCanWally | $0xde8c24
+    ++0x183c = [32-bit Pointer] Lock.Hands.Knight.Gn | $0xde8cfc
+    ++0x18f8 = [32-bit Pointer] Lock.Scheme.AllAction | $0xde8db8
+    ++0x190c = [32-bit Pointer] Lock.T.Story.BridgeThieves | $0xde8dcc
+    ++0x194c = [32-bit Pointer] Lock.T.Story.TraitorousWaters | $0xde8e0c
+    ++0x1a94 = [32-bit Pointer] Lock.Hat.Pirate | $0xde8f54
+    ++0x1ad4 = [32-bit Pointer] Lock.Sound.Whoopsie | $0xde8f94
+    ++0x1b14 = [32-bit Pointer] Lock.Map.JoustAboutIt | $0xde8fd4
+    ++0x1b78 = [32-bit Pointer] Lock.T.Challenge.Navigation | $0xde9038
+    ++0x1b8c = [32-bit Pointer] Lock.Sound.Classic | $0xde904c
+    ++0x1ba4 = [32-bit Pointer] Lock.Hat.Cowboy | $0xde9064
+    ++0x1c38 = [32-bit Pointer] Lock.Hands.Pirate.Gn | $0xde90f8
+    ++0x1c4c = [32-bit Pointer] Lock.Challenge.Icarus | $0xde910c
+    ++0x1ca4 = [32-bit Pointer] Lock.Map.ChuteToVictory | $0xde9164
+    ++0x1ca8 = [32-bit Pointer] Lock.Story.TinCanWally | $0xde9168
+    ++0x1cb8 = [32-bit Pointer] Lock.Hat.Crown | $0xde9178
+    ++0x1ccc = [32-bit Pointer] Lock.Story.TurkishDelights | $0xde918c
+    ++0x1cf0 = [32-bit Pointer] Lock.Face.NHS.Bl | $0xde91b0
+    ++0x1d24 = [32-bit Pointer] Lock.Map.TinCanWally | $0xde91e4
+    ++0x1d30 = [32-bit Pointer] Lock.Hat.Baseball | $0xde91f0
+    ++0x1d6c = [32-bit Pointer] Lock.Hands.Pirate.Bk | $0xde922c
+    ++0x1dc8 = [32-bit Pointer] Lock.Hat.BluesBrother | $0xde9288
+    ++0x1e18 = [32-bit Pointer] Lock.Hands.White | $0xde92d8
+    ++0x1f10 = [32-bit Pointer] Lock.Map.WindyWizard | $0xde93d0
+    ++0x1f34 = [32-bit Pointer] Lock.Scheme.HolyGrail | $0xde93f4
+    ++0x1f94 = [32-bit Pointer] Lock.Story.GibbonTake | $0xde9454
+    ++0x2018 = [32-bit Pointer] C.Challenge.SniperRifle | $0xde94d8
+    ++0x2058 = [32-bit Pointer] Lock.Sound.ArabianThief | $0xde9518
+    ++0x2098 = [32-bit Pointer] Lock.T.Challenge.SniperRifle | $0xde9558
+    ++0x20fc = [32-bit Pointer] DamageTypeTaken | $0xde95bc
+    ++0x2198 = [32-bit Pointer] Lock.Map.RobInTheHood | $0xde9658
+    ++0x2214 = [32-bit Pointer] Lock.Story.CrateEscape | $0xde96d4
+    ++0x22cc = [32-bit Pointer] Lock.Hat.Pigtails | $0xde978c
+    ++0x2358 = [32-bit Pointer] Story.DinerMight | $0xde9818
+    ++0x2398 = [32-bit Pointer] Lock.Weapon.HolyHandGrenade | $0xde9858
+    ++0x23c0 = [32-bit Pointer] Lock.Award.0 | $0xde9880
+    ++0x23c4 = [32-bit Pointer] Lock.Award.1 | $0xde9884
+    ++0x23c8 = [32-bit Pointer] Lock.Award.2 | $0xde9888
+    ++0x23cc = [32-bit Pointer] Lock.Award.3 | $0xde988c
+    ++0x23d0 = [32-bit Pointer] Lock.Award.4 | $0xde9890
+    ++0x23d4 = [32-bit Pointer] Lock.Award.5 | $0xde9894
+    ++0x23d8 = [32-bit Pointer] Lock.Award.6 | $0xde9898
+    ++0x23dc = [32-bit Pointer] Lock.Award.7 | $0xde989c
+    ++0x23e0 = [32-bit Pointer] Lock.Award.8 | $0xde98a0
+    ++0x23e4 = [32-bit Pointer] Lock.Award.9 | $0xde98a4
+    ++0x243c = [32-bit Pointer] Lock.Challenge.Shotgun | $0xde98fc
+    ++0x248c = [32-bit Pointer] Lock.Hands.Bones | $0xde994c
+    ++0x249c = [32-bit Pointer] Lock.Hat.HelmetKing | $0xde995c
+    ++0x24d8 = [32-bit Pointer] Lock.Face.Monocle | $0xde9998
+    ++0x24e4 = [32-bit Pointer] Lock.Story.ChuteToVictory | $0xde99a4
+    ++0x2514 = [32-bit Pointer] Lock.Map.NiceToSiege | $0xde99d4
+    ++0x254c = [32-bit Pointer] Audio.Vol.Music | $0xde9a0c
+    ++0x255c = [32-bit Pointer] TurnTimeRemaining | $0xde9a1c
+    ++0x2578 = [32-bit Pointer] Lock.Map.HighNoon | $0xde9a38
+    ++0x2610 = [32-bit Pointer] Lock.T.Story.JoustAboutIt | $0xde9ad0
+    ++0x26a4 = [32-bit Pointer] Lock.Hands.Cowboy | $0xde9b64
+    ++0x26f0 = [32-bit Pointer] Lock.Story.GhostHill | $0xde9bb0
+    ++0x2794 = [32-bit Pointer] C.Story.NiceToSiege | $0xde9c54
+    ++0x27d4 = [32-bit Pointer] WXFE.Shop.Balance | $0xde9c94
+    ++0x2814 = [32-bit Pointer] Lock.Story.Escape | $0xde9cd4
+    ++0x28d0 = [32-bit Pointer] Lock.Map.TraitorousWaters | $0xde9d90
+    ++0x28d4 = [32-bit Pointer] C.Story.TraitorousWaters | $0xde9d94
+    ++0x28f8 = [32-bit Pointer] Lock.T.Story.DoomCanyon | $0xde9db8
+    ++0x29e4 = [32-bit Pointer] Lock.Sound.Cowboy | $0xde9ea4
+    ++0x2a50 = [32-bit Pointer] Lock.Map.DinerMight | $0xde9f10
+    ++0x2a90 = [32-bit Pointer] Lock.Hat.RedBeret | $0xde9f50
+    ++0x2a98 = [32-bit Pointer] Lock.T.Story.LandWormsForgot | $0xde9f58
+    ++0x2b34 = [32-bit Pointer] Lock.Sound.CaveWorm | $0xde9ff4
+    ++0x2b38 = [32-bit Pointer] Weapon.GraphicalLaunchLocation | $0xde9ff8
+    ++0x2b54 = [32-bit Pointer] Lock.Face.Pirate | $0xdea014
+    ++0x2b70 = [32-bit Pointer] Lock.T.Story.GhostHill | $0xdea030
+    ++0x2bd8 = [32-bit Pointer] Lock.Hat.Pigtails.Bnd | $0xdea098
+    ++0x2cc8 = [32-bit Pointer] Lock.Face.NHS.R | $0xdea188
+    ++0x2cd0 = [32-bit Pointer] Lock.Story.WindyWizard | $0xdea190
+    ++0x2cdc = [32-bit Pointer] Lock.Face.NHS.W | $0xdea19c
+    ++0x2f38 = [32-bit Pointer] Lock.Hat.RocketMan | $0xdea3f8
+    ++0x2f78 = [32-bit Pointer] Lock.Map.DoomCanyon | $0xdea438
+    ++0x2f8c = [32-bit Pointer] Lock.Story.ValleyOfDinoWorms | $0xdea44c
+    ++0x2fb8 = [32-bit Pointer] Lock.Hat.Fashion | $0xdea478
+    ++0x2fe8 = [32-bit Pointer] Lock.Map.CrateEscape | $0xdea4a8
+    ++0x2fec = [32-bit Pointer] C.Story.LandWormsForgot | $0xdea4ac
+    ++0x3028 = [32-bit Pointer] Lock.Map.DestructAndServe | $0xdea4e8
+    ++0x3094 = [32-bit Pointer] DeadWorm.Id | $0xdea554
+    ++0x3138 = [32-bit Pointer] Lock.T.Story.HighNoon | $0xdea5f8
+    ++0x3140 = [32-bit Pointer] C.Deathmatch.10 | $0xdea600
+    ++0x3190 = [32-bit Pointer] Lock.Hat.Wizard.D | $0xdea650
+    ++0x3198 = [32-bit Pointer] GameLogic.CurrentScript | $0xdea658
+    ++0x31c8 = [32-bit Pointer] Lock.Hat.Wizard.R | $0xdea688
+    ++0x31d4 = [32-bit Pointer] Lock.Map.MineAllMine | $0xdea694
+    ++0x3218 = [32-bit Pointer] Lock.Hat.USMarine | $0xdea6d8
+    ++0x32a4 = [32-bit Pointer] Lock.Hat.Bunny | $0xdea764
+    ++0x3304 = [32-bit Pointer] Lock.Deathmatch.1 | $0xdea7c4
+    ++0x3308 = [32-bit Pointer] Lock.Deathmatch.2 | $0xdea7c8
+    ++0x330c = [32-bit Pointer] Lock.Deathmatch.3 | $0xdea7cc
+    ++0x3314 = [32-bit Pointer] Lock.Deathmatch.4 | $0xdea7d4
+    ++0x3318 = [32-bit Pointer] Lock.Deathmatch.5 | $0xdea7d8
+    ++0x331c = [32-bit Pointer] Lock.Deathmatch.6 | $0xdea7dc
+    ++0x3320 = [32-bit Pointer] Lock.Deathmatch.7 | $0xdea7e0
+    ++0x3324 = [32-bit Pointer] Lock.Deathmatch.8 | $0xdea7e4
+    ++0x3328 = [32-bit Pointer] Lock.Deathmatch.9 | $0xdea7e8
+    ++0x34b8 = [32-bit Pointer] Lock.T.Challenge.Shotgun | $0xdea978
+    ++0x3604 = [32-bit Pointer] Lock.Hat.WW1 | $0xdeaac4
+    ++0x3608 = [32-bit Pointer] Lock.Hat.WW2 | $0xdeaac8
+    ++0x372c = [32-bit Pointer] Lock.Hat.Cowboy.Bk | $0xdeabec
+    ++0x374c = [32-bit Pointer] C.Story.ValleyOfDinoWorms | $0xdeac0c
+    ++0x3790 = [32-bit Pointer] Lock.Sound.Knight | $0xdeac50
+    ++0x3808 = [32-bit Pointer] Lock.Scheme.MegaPower | $0xdeacc8
+    ++0x3888 = [32-bit Pointer] Lock.Hat.Pigtails.R | $0xdead48
+    ++0x3894 = [32-bit Pointer] Lock.T.Story.DestructAndServe | $0xdead54
+    ++0x3898 = [32-bit Pointer] C.Story.WindyWizard | $0xdead58
+    ++0x38a4 = [32-bit Pointer] Lock.Hands.White.Y | $0xdead64
+    ++0x38d0 = [32-bit Pointer] Lock.Hands.White.D | $0xdead90
+    ++0x38fc = [32-bit Pointer] Lock.Scheme.Pro | $0xdeadbc
+    ++0x394c = [32-bit Pointer] Lock.Map.BridgeThieves | $0xdeae0c
+    ++0x3a54 = [32-bit Pointer] Lock.Hat.Police | $0xdeaf14
+    ++0x3b4c = [32-bit Pointer] C.Story.Saboteurs | $0xdeb00c
+    ++0x3bd0 = [32-bit Pointer] Lock.Tash.Scott | $0xdeb090
+    ++0x3c14 = [32-bit Pointer] Lock.Weapon.SniperRifle | $0xdeb0d4
+    ++0x3d00 = [32-bit Pointer] Lock.Hands.Spacesuit.P | $0xdeb1c0
+    ++0x3d48 = [32-bit Pointer] Lock.Hands.Spacesuit.B | $0xdeb208
+    ++0x3d54 = [32-bit Pointer] Lock.Story.StormTheCastle | $0xdeb214
+    ++0x3d5c = [32-bit Pointer] Lock.Hands.Spacesuit.G | $0xdeb21c
+    ++0x3dcc = [32-bit Pointer] Lock.Face.Elvis.R | $0xdeb28c
+    ++0x3dd0 = [32-bit Pointer] Lock.Face.Elvis.S | $0xdeb290
+    ++0x3e0c = [32-bit Pointer] Lock.Face.Elvis | $0xdeb2cc
+    ++0x3e1c = [32-bit Pointer] Lock.Tash.Viking | $0xdeb2dc
+    ++0x3fe4 = [32-bit Pointer] Lock.T.Story.CrateEscape | $0xdeb4a4
+    ++0x40d4 = [32-bit Pointer] Lock.Sound.Astronaut | $0xdeb594
+    ++0x419c = [32-bit Pointer] Lock.Set.Horror | $0xdeb65c
+    ++0x41fc = [32-bit Pointer] C.Story.FastFoodDino | $0xdeb6bc
+    ++0x4238 = [32-bit Pointer] Lock.Hands.Punk.Gn | $0xdeb6f8
+    ++0x42d0 = [32-bit Pointer] Lock.Hands.Ringed | $0xdeb790
+    ++0x42fc = [32-bit Pointer] Lock.Tash.Afro | $0xdeb7bc
+    ++0x4398 = [32-bit Pointer] Lock.Map.Escape | $0xdeb858
+    ++0x4530 = [32-bit Pointer] Lock.Hat.Spacesuit.Bl | $0xdeb9f0
+    ++0x454c = [32-bit Pointer] Story.BridgeThieves | $0xdeba0c
+    ++0x45ac = [32-bit Pointer] Lock.Face.Elvis.Bk | $0xdeba6c
+    ++0x45cc = [32-bit Pointer] Lock.Map.TrainingGrounds | $0xdeba8c
+    ++0x4634 = [32-bit Pointer] Lock.Hat.AmericanFootball.Bl | $0xdebaf4
+    ++0x4688 = [32-bit Pointer] Lock.Tash.Small.Br | $0xdebb48
+    ++0x46a8 = [32-bit Pointer] Lock.Hat.Spacesuit.Gy | $0xdebb68
+    ++0x4710 = [32-bit Pointer] Lock.Hat.Baseball.C | $0xdebbd0
+    ++0x474c = [32-bit Pointer] Lock.Hat.Baseball.P | $0xdebc0c
+    ++0x4754 = [32-bit Pointer] Lock.Hat.Baseball.R | $0xdebc14
+    ++0x4788 = [32-bit Pointer] Lock.Tash.Curly.B | $0xdebc48
+    ++0x479c = [32-bit Pointer] Lock.Tash.Curly.G | $0xdebc5c
+    ++0x47c8 = [32-bit Pointer] ShotPower | $0xdebc88
+    ++0x47cc = [32-bit Pointer] Lock.Story.BridgeThieves | $0xdebc8c
+    ++0x47d0 = [32-bit Pointer] Lock.Tash.Curly.R | $0xdebc90
+    ++0x487c = [32-bit Pointer] C.Story.HighNoon | $0xdebd3c
+    ++0x4888 = [32-bit Pointer] Lock.Tash.Small.R | $0xdebd48
+    ++0x489c = [32-bit Pointer] Lock.Tash.Small.W | $0xdebd5c
+    ++0x48a4 = [32-bit Pointer] Lock.Tash.Cowboy | $0xdebd64
+    ++0x48cc = [32-bit Pointer] C.Story.BridgeThieves | $0xdebd8c
+    ++0x48e0 = [32-bit Pointer] Audio.Vol.Speech | $0xdebda0
+    ++0x4900 = [32-bit Pointer] Lock.Face.Star.P | $0xdebdc0
+    ++0x4928 = [32-bit Pointer] Lock.Face.Star.Z | $0xdebde8
+    ++0x4940 = [32-bit Pointer] Lock.Challenge.SSheep | $0xdebe00
+    ++0x4970 = [32-bit Pointer] Lock.Face.Star.L | $0xdebe30
+    ++0x49a4 = [32-bit Pointer] Lock.Scheme.Strategy | $0xdebe64
+    ++0x49d4 = [32-bit Pointer] Girder.TotalNumberPlaced | $0xdebe94
+    ++0x4aac = [32-bit Pointer] Lock.Challenge.JetPack | $0xdebf6c
+    ++0x4b20 = [32-bit Pointer] ActiveWormIndex | $0xdebfe0
+    ++0x4b5c = [32-bit Pointer] Story.CrateEscape | $0xdec01c
+    ++0x4bd8 = [32-bit Pointer] FE.CurrentMenu | $0xdec098
+    ++0x4c38 = [32-bit Pointer] Lock.Map.ReSubmission | $0xdec0f8
+    ++0x4c48 = [32-bit Pointer] Lock.Sound.Builder | $0xdec108
+    ++0x4c54 = [32-bit Pointer] Lock.Map.TopSecret | $0xdec114
+    ++0x4d08 = [32-bit Pointer] Lock.Face.Star | $0xdec1c8
+    ++0x4f1c = [32-bit Pointer] Lock.Hat.Viking | $0xdec3dc
+    ++0x4f30 = [32-bit Pointer] C.Story.GhostHill | $0xdec3f0
+    ++0x4f74 = [32-bit Pointer] WXD.CurrentTutorial | $0xdec434
+    ++0x4f94 = [32-bit Pointer] Lock.T.Story.Escape | $0xdec454
+    ++0x50dc = [32-bit Pointer] Lock.Scheme.Bng | $0xdec59c
+    ++0x515c = [32-bit Pointer] Lock.Hands.Pirate.W | $0xdec61c
+    ++0x5180 = [32-bit Pointer] Lock.T.Challenge.SSheep | $0xdec640
+    ++0x52c4 = [32-bit Pointer] Lock.Tutorial1 | $0xdec784
+    ++0x52c8 = [32-bit Pointer] Lock.Tutorial2 | $0xdec788
+    ++0x52cc = [32-bit Pointer] Lock.Tutorial3 | $0xdec78c
+    ++0x5338 = [32-bit Pointer] Lock.Face.Rayban | $0xdec7f8
+    ++0x5400 = [32-bit Pointer] Lock.Face.XRay.P | $0xdec8c0
+    ++0x540c = [32-bit Pointer] Lock.Face.XRay.S | $0xdec8cc
+    ++0x5424 = [32-bit Pointer] Lock.Face.XRay.Y | $0xdec8e4
+    ++0x5464 = [32-bit Pointer] C.Challenge.Accuracy | $0xdec924
+    ++0x5478 = [32-bit Pointer] Lock.Challenge.Navigation | $0xdec938
+    ++0x5498 = [32-bit Pointer] Lock.T.Story.MineAllMine | $0xdec958
+    ++0x5518 = [32-bit Pointer] Lock.Sound.Meme | $0xdec9d8
+    ++0x55a4 = [32-bit Pointer] Lock.Scheme.Mystery | $0xdeca64
+    ++0x5640 = [32-bit Pointer] Lock.Hat.Spacesuit.P | $0xdecb00
+    ++0x56d0 = [32-bit Pointer] Lock.Hands.Spacesuit | $0xdecb90
+    ++0x57c8 = [32-bit Pointer] Lock.Hands.White.Br | $0xdecc88
+    ++0x584c = [32-bit Pointer] Lock.Map.CarpetCapers | $0xdecd0c
+    ++0x5a10 = [32-bit Pointer] C.Story.RobInTheHood | $0xdeced0
+    ++0x5bc4 = [32-bit Pointer] Lock.Hat.QueenOfSheba | $0xded084
+    ++0x5bec = [32-bit Pointer] Lock.Hands.Cowboy.Bk | $0xded0ac
+    ++0x5c08 = [32-bit Pointer] Lock.Sound.Gangster | $0xded0c8
+    ++0x5c3c = [32-bit Pointer] Lock.Sound.Disco | $0xded0fc
+    ++0x5cc8 = [32-bit Pointer] Lock.Hat.Builder | $0xded188
+    ++0x5d0c = [32-bit Pointer] Lock.Story.TraitorousWaters | $0xded1cc
+    ++0x5d58 = [32-bit Pointer] Lock.Hands.FuManChu | $0xded218
+    ++0x5d5c = [32-bit Pointer] Lock.Story.MineAllMine | $0xded21c
+    ++0x5d60 = [32-bit Pointer] Lock.T.Story.GibbonTake | $0xded220
+    ++0x5db0 = [32-bit Pointer] Lock.Hat.Punk.Bl | $0xded270
+    ++0x5e0c = [32-bit Pointer] Lock.Hat.Punk.Gr | $0xded2cc
+    ++0x5e20 = [32-bit Pointer] LevelDetailsName | $0xded2e0
+    ++0x5e78 = [32-bit Pointer] C.Story.DoomCanyon | $0xded338
+    ++0x5e90 = [32-bit Pointer] C.Story.JoustAboutIt | $0xded350
+    ++0x5ea0 = [32-bit Pointer] Trigger.Index | $0xded360
+    ++0x5f90 = [32-bit Pointer] Lock.Challenge.CrateCollect | $0xded450
+    ++0x6010 = [32-bit Pointer] Lock.Story.DinerMight | $0xded4d0
+    ++0x60dc = [32-bit Pointer] Lock.Scheme.Shopping | $0xded59c
+    ++0x6114 = [32-bit Pointer] Lock.Map.StormTheCastle | $0xded5d4
+    ++0x6180 = [32-bit Pointer] Lock.Hat.Bishop | $0xded640
+    ++0x61c8 = [32-bit Pointer] Lock.Hat.Cowboy2 | $0xded688
+    ++0x61d0 = [32-bit Pointer] C.Challenge.CrateCollect | $0xded690
+    ++0x62a0 = [32-bit Pointer] Lock.Hat.Scottish | $0xded760
+    ++0x62d0 = [32-bit Pointer] Lock.Hands.Knight | $0xded790
+    ++0x634c = [32-bit Pointer] Lock.Hat.Prehistoric | $0xded80c
+    ++0x635c = [32-bit Pointer] MatchStats | $0xded81c
+    ++0x63b0 = [32-bit Pointer] Lock.Hat.AmericanFootball | $0xded870
+    ++0x6418 = [32-bit Pointer] Lock.Challenge.SniperRifle | $0xded8d8
+    ++0x646c = [32-bit Pointer] Lock.Tash.Viking.Bk | $0xded92c
+    ++0x6508 = [32-bit Pointer] Lock.Sound.Scouser | $0xded9c8
+    ++0x65e0 = [32-bit Pointer] CurrentTeamIndex | $0xdedaa0
+    ++0x66d0 = [32-bit Pointer] WXD.CoinsAwarded | $0xdedb90
+    ++0x6708 = [32-bit Pointer] Lock.Tash.Viking.R | $0xdedbc8
+    ++0x6714 = [32-bit Pointer] C.Story.Escape | $0xdedbd4
+    ++0x6728 = [32-bit Pointer] Lock.Sound.Bobby | $0xdedbe8
+    ++0x675c = [32-bit Pointer] Lock.Tash.Viking.G | $0xdedc1c
+    ++0x6794 = [32-bit Pointer] Lock.Hat.Chinese | $0xdedc54
+    ++0x67a0 = [32-bit Pointer] Audio.Vol.Sfx | $0xdedc60
+    ++0x6890 = [32-bit Pointer] Lock.Story.JoustAboutIt | $0xdedd50
+    ++0x68d0 = [32-bit Pointer] Lock.Story.CarpetCapers | $0xdedd90
+    ++0x68ec = [32-bit Pointer] Lock.Hat.Punk | $0xdeddac
+    ++0x6a1c = [32-bit Pointer] Lock.Hands.Knight.W | $0xdededc
+    ++0x6a38 = [32-bit Pointer] Lock.Hat.Arabian | $0xdedef8
+    ++0x6a5c = [32-bit Pointer] Lock.Hands.Knight.G | $0xdedf1c
+    ++0x6a64 = [32-bit Pointer] Lock.Challenge.Accuracy | $0xdedf24
+    ++0x6a70 = [32-bit Pointer] Lock.Hat.Pigtails.Bl | $0xdedf30
+    ++0x6a7c = [32-bit Pointer] Lock.Map.FastFoodDino | $0xdedf3c
+    ++0x6a80 = [32-bit Pointer] Lock.EasterEgg.0 | $0xdedf40
+    ++0x6a84 = [32-bit Pointer] Lock.EasterEgg.1 | $0xdedf44
+    ++0x6a88 = [32-bit Pointer] Lock.EasterEgg.2 | $0xdedf48
+    ++0x6a8c = [32-bit Pointer] Lock.EasterEgg.3 | $0xdedf4c
+    ++0x6a94 = [32-bit Pointer] Lock.EasterEgg.4 | $0xdedf54
+    ++0x6c98 = [32-bit Pointer] Lock.Weapon.BubbleTrouble | $0xdee158
+    ++0x6d38 = [32-bit Pointer] C.Challenge.Navigation | $0xdee1f8
+    ++0x6d88 = [32-bit Pointer] C.Tutorial.1 | $0xdee248
+    ++0x6d98 = [32-bit Pointer] C.Tutorial.2 | $0xdee258
+    ++0x6d9c = [32-bit Pointer] C.Tutorial.3 | $0xdee25c
+    ++0x6e04 = [32-bit Pointer] Lock.Tash.SafetyPin | $0xdee2c4
+    ++0x6ec8 = [32-bit Pointer] Lock.Hat.Cowboy.R | $0xdee388
+    ++0x6ed0 = [32-bit Pointer] Lock.T.Story.ValleyOfDinoWorms | $0xdee390
+    ++0x6ee0 = [32-bit Pointer] Lock.Hat.Cowboy.W | $0xdee3a0
+    ++0x6f90 = [32-bit Pointer] Lock.T.Story.RobInTheHood | $0xdee450
+    ++0x6fe8 = [32-bit Pointer] Lock.Tash.Curly | $0xdee4a8
+    ++0x7084 = [32-bit Pointer] Lock.T.Deathmatch.10 | $0xdee544
+    ++0x7110 = [32-bit Pointer] Lock.Story.LandWormsForgot | $0xdee5d0
+    ++0x7114 = [32-bit Pointer] Lock.Story.RobInTheHood | $0xdee5d4
+    ++0x718c = [32-bit Pointer] DATA.TeamBarracks | $0xdee64c
+    ++0x71c8 = [32-bit Pointer] Lock.Story.NoRoomForError | $0xdee688
+    ++0x7234 = [32-bit Pointer] Lock.Set.Dinoworm | $0xdee6f4
+    ++0x7254 = [32-bit Pointer] Lock.Tash.Chinese | $0xdee714
+    ++0x7270 = [32-bit Pointer] Lock.Hat.Skull | $0xdee730
+    ++0x72d0 = [32-bit Pointer] Lock.T.Story.DinerMight | $0xdee790
+    ++0x72e8 = [32-bit Pointer] Lock.T.Challenge.Accuracy | $0xdee7a8
+    ++0x7388 = [32-bit Pointer] Lock.Face.Pirate.R | $0xdee848
+    ++0x738c = [32-bit Pointer] C.Story.NoRoomForError | $0xdee84c
+    ++0x739c = [32-bit Pointer] Lock.Face.Pirate.W | $0xdee85c
+    ++0x7410 = [32-bit Pointer] Lock.Sound.SecretAgent | $0xdee8d0
+    ++0x7458 = [32-bit Pointer] Lock.Face.Pirate.Be | $0xdee918
+    ++0x7460 = [32-bit Pointer] ElapsedRoundTime | $0xdee920
+    ++0x74b8 = [32-bit Pointer] Lock.Tash.Small.Bln | $0xdee978
+    ++0x74fc = [32-bit Pointer] Lock.Story.FastFoodDino | $0xdee9bc
+    ++0x7508 = [32-bit Pointer] Lock.Hands.Cowboy.R | $0xdee9c8
+    ++0x751c = [32-bit Pointer] Lock.Hands.Cowboy.W | $0xdee9dc
+    ++0x7538 = [32-bit Pointer] Lock.Set.Alien | $0xdee9f8
+    ++0x767c = [32-bit Pointer] Lock.T.Story.FastFoodDino | $0xdeeb3c
+    ++0x7714 = [32-bit Pointer] Lock.T.Story.NiceToSiege | $0xdeebd4
+    ++0x7788 = [32-bit Pointer] Lock.Scheme.Beginner | $0xdeec48
+    ++0x77d8 = [32-bit Pointer] Lock.Story.NiceToSiege | $0xdeec98
+    ++0x7824 = [32-bit Pointer] Lock.Hat.Hockey | $0xdeece4
+    ++0x7840 = [32-bit Pointer] Lock.Face.NVision | $0xdeed00
+    ++0x7854 = [32-bit Pointer] Lock.T.Story.StormTheCastle | $0xdeed14
+    ++0x7938 = [32-bit Pointer] Lock.Story.HighNoon | $0xdeedf8
+    ++0x79d0 = [32-bit Pointer] Lock.Map.UniversityChallenged | $0xdeee90
+    ++0x79d4 = [32-bit Pointer] C.Story.GibbonTake | $0xdeee94
+    ++0x7a1c = [32-bit Pointer] Lock.Hat.Baseball.T17 | $0xdeeedc
+    ++0x7a34 = [32-bit Pointer] Lock.Set.Cyberworm | $0xdeeef4
+    ++0x7a40 = [32-bit Pointer] Lock.Award.10 | $0xdeef00
+    ++0x7a44 = [32-bit Pointer] Lock.Award.11 | $0xdeef04
+    ++0x7a48 = [32-bit Pointer] Lock.Award.12 | $0xdeef08
+    ++0x7a4c = [32-bit Pointer] Lock.Award.13 | $0xdeef0c
+    ++0x7a50 = [32-bit Pointer] Lock.Award.14 | $0xdeef10
+    ++0x7ae4 = [32-bit Pointer] Lock.T.Story.ChuteToVictory | $0xdeefa4
+    ++0x7b10 = [32-bit Pointer] Lock.Hat.Helmet | $0xdeefd0
+    ++0x7bc0 = [32-bit Pointer] Lock.Hat.FlatCap | $0xdef080
+    ++0x7be4 = [32-bit Pointer] Lock.Hat.SovietArmy | $0xdef0a4
+    ++0x7c4c = [32-bit Pointer] Lock.T.Story.CarpetCapers | $0xdef10c
+    ++0x7c6c = [32-bit Pointer] Lock.Hands.Punk | $0xdef12c
+    ++0x7c9c = [32-bit Pointer] Lock.Hands.Punk.G | $0xdef15c
+    ++0x7cc8 = [32-bit Pointer] Lock.Hands.Punk.R | $0xdef188
+    ++0x7cd0 = [32-bit Pointer] Lock.Map.ValleyOfDinoWorms | $0xdef190
     """
 
     STATE_GAME_INITIALIZED = dword(0x6fadac)
@@ -99,6 +519,10 @@ class Memory:
     """
 
     FMV_FRAME_COUNTER = dword(0x6fbcc4)
+    """
+    [32-bit] FMV Frame Counter
+    0x0 = Not watching a FMV
+    """
 
     GAME_STATE = dword(0x805b1c)
     """
@@ -118,493 +542,283 @@ class Memory:
     0x0 = Not Ingame
     """
 
-    WORM_DATA_INSTANCES_ARRAY = dword(0x989d28)
+    WORM_DATA_INSTANCES_ARRAY = (0x989d28)
     """
-    [32-bit Pointer] Worm Data Instances Array [0]
-    +0x4
-    ++0x1c = [32-bit Pointer] WormDataContainer
-    +++0x48 = [32-bit] [Float] Horizontal Angle
-    +++0x98 = [32-bit] [Float] X Position
-    +++0x9c = [32-bit] [Float] Y Position
-    +++0xa0 = [32-bit] [Float] Z Position
-    +++0xb4 = [32-bit] [Float] Vertical Angle
-    +++0xc0 = [32-bit] Internal Timer (milliseconds)
-    +++0xd8 = [32-bit] Selected Weapon
-    ... 0x0 = None
-    ... 0x1 = Bazooka
-    ... 0x2 = Grenade
-    ... 0x3 = Cluster Bomb
-    ... 0x4 = Air Strike
-    ... 0x5 = Dynamite
-    ... 0x6 = Holy Hand Grenade
-    ... 0x7 = Banana Bomb
-    ... 0x8 = Land Mine
-    ... 0x9 = Shotgun
-    ... 0xa = Baseball Bat
-    ... 0xb = Prod
-    ... 0xc = Fire Punch
-    ... 0xd = Homing Missile
-    ... 0xe = Flood
-    ... 0xf = Sheep
-    ... 0x10 = Gas Canister
-    ... 0x11 = Old Woman
-    ... 0x12 = Concrete Donkey
-    ... 0x13 = Super Sheep
-    ... 0x14 = Starburst
-    ... 0x15 = Custom Weapon
-    ... 0x16 = Alien Abduction
-    ... 0x17 = Fatkins Strike
-    ... 0x18 = Inflatable Scouser
-    ... 0x19 = Tail Nail
-    ... 0x1a = Poison Arrow
-    ... 0x1b = Sentry Gun
-    ... 0x1c = Sniper
-    ... 0x1d = Bovine Blitz
-    ... 0x22 = Girder
-    ... 0x23 = Ninja Rope
-    ... 0x24 = Parachute
-    ... 0x25 = Jetpack
-    ... 0x26 = Skip Go
-    ... 0x27 = Surrender
-    ... 0x28 = Worm Select
-    ... 0x29 = Icarus Potion
-    ... 0x2a = Bubble Trouble
-    +++0x108 = [32-bit] State
-    ... 0x0 = Idle/Walking
-    ... 0x1 = Preparing to jump
-    ... 0x2 = Jumping
-    ... 0x3 = Falling
-    ... 0x4 = Climbing Step
-    ... 0x5 = Using Jetpack/Parachute/Ninja Rope/Teleporter
-    ... 0x6 = Inactive (Waiting for turn)
-    ... 0x8 = Drowning
-    +++0x110 = [8-bit] [Bitfield] Utility State
-    ... Bit0 = Using Jetpack
-    ... Bit1 = Using Parachute
-    ... Bit3 = Using Ninja Rope
-    ... Bit6 = Using Teleporter
-    +++0x11e = [16-bit] Health
-    +++0x12b = [8-bit] Team ID
-    +++0x12f = [8-bit] [Boolean] Is Alive
-    """
-
-    WORM_DATA_INSTANCES_ARRAY_1 = dword(0x989d2c)
-    """
-    [32-bit Pointer] Worm Data Instances Array [1]
-    """
-
-    WORM_DATA_INSTANCES_ARRAY_2 = dword(0x989d30)
-    """
-    [32-bit Pointer] Worm Data Instances Array [2]
-    """
-
-    WORM_DATA_INSTANCES_ARRAY_3 = dword(0x989d34)
-    """
-    [32-bit Pointer] Worm Data Instances Array [3]
-    """
-
-    WORM_DATA_INSTANCES_ARRAY_4 = dword(0x989d38)
-    """
-    [32-bit Pointer] Worm Data Instances Array [4]
-    """
-
-    WORM_DATA_INSTANCES_ARRAY_5 = dword(0x989d3c)
-    """
-    [32-bit Pointer] Worm Data Instances Array [5]
-    """
-
-    WORM_DATA_INSTANCES_ARRAY_6 = dword(0x989d40)
-    """
-    [32-bit Pointer] Worm Data Instances Array [6]
-    """
-
-    WORM_DATA_INSTANCES_ARRAY_7 = dword(0x989d44)
-    """
-    [32-bit Pointer] Worm Data Instances Array [7]
-    """
-
-    WORM_DATA_INSTANCES_ARRAY_8 = dword(0x989d48)
-    """
-    [32-bit Pointer] Worm Data Instances Array [8]
-    """
-
-    WORM_DATA_INSTANCES_ARRAY_9 = dword(0x989d4c)
-    """
-    [32-bit Pointer] Worm Data Instances Array [9]
-    """
-
-    WORM_DATA_INSTANCES_ARRAY_10 = dword(0x989d50)
-    """
-    [32-bit Pointer] Worm Data Instances Array [10]
-    """
-
-    WORM_DATA_INSTANCES_ARRAY_11 = dword(0x989d54)
-    """
-    [32-bit Pointer] Worm Data Instances Array [11]
-    """
-
-    WORM_DATA_INSTANCES_ARRAY_12 = dword(0x989d58)
-    """
-    [32-bit Pointer] Worm Data Instances Array [12]
-    """
-
-    WORM_DATA_INSTANCES_ARRAY_13 = dword(0x989d5c)
-    """
-    [32-bit Pointer] Worm Data Instances Array [13]
-    """
-
-    WORM_DATA_INSTANCES_ARRAY_14 = dword(0x989d60)
-    """
-    [32-bit Pointer] Worm Data Instances Array [14]
-    """
-
-    WORM_DATA_INSTANCES_ARRAY_15 = dword(0x989d64)
-    """
-    [32-bit Pointer] Worm Data Instances Array [15]
+    [16x4 bytes] Worm Data Instances Array
+    |0x0 = [32-bit Pointer] Worm Data Pointer
+    |+0x4
+    |++0x1c = [32-bit Pointer] WormDataContainer
+    |+++0x48 = [32-bit] [Float] Horizontal Angle
+    |+++0x98 = [32-bit] [Float] X Position
+    |+++0x9c = [32-bit] [Float] Y Position
+    |+++0xa0 = [32-bit] [Float] Z Position
+    |+++0xb4 = [32-bit] [Float] Vertical Angle
+    |+++0xc0 = [32-bit] Internal Timer (milliseconds)
+    |+++0xd8 = [32-bit] Selected Weapon
+    .... 0x0 = None
+    .... 0x1 = Bazooka
+    .... 0x2 = Grenade
+    .... 0x3 = Cluster Bomb
+    .... 0x4 = Air Strike
+    .... 0x5 = Dynamite
+    .... 0x6 = Holy Hand Grenade
+    .... 0x7 = Banana Bomb
+    .... 0x8 = Land Mine
+    .... 0x9 = Shotgun
+    .... 0xa = Baseball Bat
+    .... 0xb = Prod
+    .... 0xc = Fire Punch
+    .... 0xd = Homing Missile
+    .... 0xe = Flood
+    .... 0xf = Sheep
+    .... 0x10 = Gas Canister
+    .... 0x11 = Old Woman
+    .... 0x12 = Concrete Donkey
+    .... 0x13 = Super Sheep
+    .... 0x14 = Starburst
+    .... 0x15 = Custom Weapon
+    .... 0x16 = Alien Abduction
+    .... 0x17 = Fatkins Strike
+    .... 0x18 = Inflatable Scouser
+    .... 0x19 = Tail Nail
+    .... 0x1a = Poison Arrow
+    .... 0x1b = Sentry Gun
+    .... 0x1c = Sniper
+    .... 0x1d = Bovine Blitz
+    .... 0x22 = Girder
+    .... 0x23 = Ninja Rope
+    .... 0x24 = Parachute
+    .... 0x25 = Jetpack
+    .... 0x26 = Skip Go
+    .... 0x27 = Surrender
+    .... 0x28 = Worm Select
+    .... 0x29 = Icarus Potion
+    .... 0x2a = Bubble Trouble
+    |+++0xdc = [32-bit Pointer] Voice ID
+    |++++0x0 = [ASCII] Voice ID String
+    |+++0xec = [32-bit] Pending Poison Damage
+    .... 0x0 = Unpoisoned
+    |+++0x104 = [32-bit Pointer] Worm Name
+    |++++0x0 = [ASCII] Worm Name String
+    |+++0x108 = [32-bit] Animation State
+    .... 0x0 = Idle/Walking
+    .... 0x1 = Preparing to jump
+    .... 0x2 = Jumping
+    .... 0x3 = Falling
+    .... 0x4 = Climbing Step
+    .... 0x5 = Using Utility (See Utility State)
+    .... 0x6 = Inactive (Waiting for turn)
+    .... 0x8 = Drowning
+    |+++0x10c = [8-bit] [Bitfield] State [0]
+    .... Bit0 = Has Jumped or Left Ground Once
+    .... Bit2 = Is Invicible (Also when about to explode before death)
+    .... Bit3 = Inside Protective Bubble
+    .... Bit4 = Can't Move Vertically (Tail Nail)
+    .... Bit5 = Can't Move Horizontally (Tail Nail)
+    .... Bit6 = Icarus Wings Deployed
+    .... Bit7 = Take Less Damage (Shield icon)
+    |+++0x10d = [8-bit] [Bitfield] State [1]
+    .... Bit0 = Is Vital (Wormpot)
+    .... Bit1 = Is Vampire (Wormpot)
+    .... Bit2 = Alien Abduction Effect
+    .... Bit3 = Infinite Health (Wormpot)
+    .... Bit4 = Can't Jump
+    .... Bit6 = Inside Alien Abduction UFO
+    .... Bit7 = No Fall Damage
+    |+++0x110 = [8-bit] [Bitfield] Utility State
+    .... Bit0 = Using Jetpack
+    .... Bit1 = Using Parachute
+    .... Bit2 = Using Starburst
+    .... Bit3 = Using Ninja Rope
+    .... Bit6 = Using Teleporter
+    |+++0x11e = [16-bit] Health
+    |+++0x128 = [8-bit] [Boolean] Is Stuck
+    .... 0x0 = Can Move
+    .... 0x1 = Can't Move
+    |+++0x129 = [8-bit] [Boolean] Can Use Poison Arrow
+    |+++0x12a = [8-bit] Worm Index
+    .... 0x1-0x6 = Worm Index (relative to team)
+    |+++0x12b = [8-bit] Team ID
+    |+++0x12e = [8-bit] [Boolean] Can Use Homing Missile
+    |+++0x12f = [8-bit] [Boolean] Is Active
+    .... 0x0 = Dead or Inactive
+    .... 0x1 = Active
+    |+++0x131 = [8-bit] [Boolean] Can Use Fire Punch
+    |+++0x132 = [8-bit] [Boolean] Can Use Prod
+    |+++0x133 = [8-bit] [Boolean] Can Use Baseball Bat
+    |+++0x134 = [8-bit] [Boolean] Can Use Shotgun
+    |+++0x135 = [8-bit] [Boolean] Can Use Land Mine
+    |+++0x136 = [8-bit] [Boolean] Can Use Banana Bomb
+    |+++0x137 = [8-bit] [Boolean] Can Use Ninja Rope
+    |+++0x138 = [8-bit] [Boolean] Can Use Dynamite
+    |+++0x139 = [8-bit] [Boolean] Can Use Air Strike
+    |+++0x13a = [8-bit] [Boolean] Can Use Cluster Bomb
+    |+++0x13b = [8-bit] [Boolean] Can Use Grenade
+    |+++0x13c = [8-bit] [Boolean] Can Use Bazooka
+    |+++0x140 = [8-bit] [Boolean] Can Use Flood
+    |+++0x141 = [8-bit] [Boolean] Can Use Icarus Potion
+    |+++0x142 = [8-bit] [Boolean] Can Use Worm Select
+    |+++0x143 = [8-bit] [Boolean] Can Use Surrender
+    |+++0x144 = [8-bit] [Boolean] Can Use Skip Go
+    |+++0x145 = [8-bit] [Boolean] Can Use Jet Pack
+    |+++0x148 = [8-bit] [Boolean] Can Use Parachute
+    |+++0x149 = [8-bit] [Boolean] Can Use Holy Hand Grenade
+    |+++0x14b = [8-bit] [Boolean] Can Use Girder
+    |+++0x14c = [8-bit] [Boolean] Can Use Super Sheep
+    |+++0x14d = [8-bit] [Boolean] Can Use Concrete Donkey
+    |+++0x14e = [8-bit] [Boolean] Can Use Old Woman
+    |+++0x14f = [8-bit] [Boolean] Can Use Gas Canister
+    |+++0x152 = [8-bit] [Boolean] Can Use Sheep
+    |+++0x156 = [8-bit] [Boolean] Can Use Bubble Trouble
+    |+++0x157 = [8-bit] [Boolean] Can Use Bovine Blitz
+    |+++0x158 = [8-bit] [Boolean] Can Use Sniper Rifle
+    |+++0x159 = [8-bit] [Boolean] Can Use Sentry Gun
+    |+++0x15c = [8-bit] [Boolean] Can Use Tail Nail
+    |+++0x15d = [8-bit] [Boolean] Can Use Inflatable Scouser
+    |+++0x15e = [8-bit] [Boolean] Can Use Fatkins Strike
+    |+++0x15f = [8-bit] [Boolean] Can Use Alien Abduction
+    |+++0x160 = [8-bit] [Boolean] Can Use Starburst
+    |+++0x161 = [8-bit] [Boolean] Can Use Custom Weapon
     """
 
-    WORM_INVENTORY_INSTANCES_ARRAY = dword(0x989d68)
+    WORM_INVENTORY_INSTANCES_ARRAY = (0x989d68)
     """
-    [32-bit Pointer] Worm Inventory Instances Array [0]
+    [16x4 bytes] Worm Inventory Instances Array
     Worm specific inventory, only used on CPU-controlled worms in some missions.
     Note that the final ammo count for a given worm can be different, all inventory types are summed up as such:
     Final Inventory = Alliance Inventory + Team Inventory + Worm Inventory
-    +0x4
-    ++0x1c = [32-bit Pointer] WeaponInventory
-    +++0x14 = [41 bytes] [Array] Weapon Ammo Data
-    ... A value of 0xff means infinite ammo
-    +++|0x0 = [8-bit] Ammo | Girder
-    +++|0x1 = [8-bit] Ammo | Super Sheep
-    +++|0x2 = [8-bit] Ammo | Concrete Donkey
-    +++|0x3 = [8-bit] Ammo | Old Woman
-    +++|0x4 = [8-bit] Ammo | Gas Canister
-    +++|0x5 = [8-bit] Ammo | Sheep
-    +++|0x6 = [8-bit] Ammo | Flood
-    +++|0x7 = [8-bit] Ammo | Homing Missile
-    +++|0x8 = [8-bit] Ammo | Fire Punch
-    +++|0x9 = [8-bit] Ammo | Prod
-    +++|0xa = [8-bit] Ammo | Baseball Bat
-    +++|0xb = [8-bit] Ammo | Shotgun
-    +++|0xc = [8-bit] Ammo | Land Mine
-    +++|0xd = [8-bit] Ammo | Banana Bomb
-    +++|0xe = [8-bit] Ammo | Holy Hand Grenade
-    +++|0xf = [8-bit] Ammo | Dynamite
-    +++|0x10 = [8-bit] Ammo | Air Strike
-    +++|0x11 = [8-bit] Ammo | Cluster Bomb
-    +++|0x12 = [8-bit] Ammo | Grenade
-    +++|0x13 = [8-bit] Ammo | Bubble Trouble
-    +++|0x14 = [8-bit] Ammo | Unused
-    +++|0x15 = [8-bit] Ammo | Bazooka
-    +++|0x16 = [8-bit] Ammo | Bovine Blitz
-    +++|0x17 = [8-bit] Ammo | Sniper Rifle
-    +++|0x18 = [8-bit] Ammo | Sentry Gun
-    +++|0x19 = [8-bit] Ammo | Poison Arrow
-    +++|0x1a = [8-bit] Ammo | Unused
-    +++|0x1b = [8-bit] Ammo | Tail Nail
-    +++|0x1c = [8-bit] Ammo | Inflatable Scouser
-    +++|0x1d = [8-bit] Ammo | Fatkins Strike
-    +++|0x1e = [8-bit] Ammo | Alien Abduction
-    +++|0x1f = [8-bit] Ammo | Starburst
-    +++|0x20 = [8-bit] Ammo | Custom Weapon
-    +++|0x21 = [8-bit] Ammo | Icarus Potion
-    +++|0x22 = [8-bit] Ammo | Worm Select
-    +++|0x23 = [8-bit] Ammo | Surrender
-    +++|0x24 = [8-bit] Ammo | Skip Go
-    +++|0x25 = [8-bit] Ammo | Jet Pack
-    +++|0x26 = [8-bit] Ammo | Unused
-    +++|0x27 = [8-bit] Ammo | Parachute
-    +++|0x28 = [8-bit] Ammo | Ninja Rope
+    |0x0 = [32-bit Pointer] Pointer to Worm Inventory
+    |+0x4
+    |++0x1c = [32-bit Pointer] WeaponInventory
+    |+++0x14 = [1x41 bytes] Weapon Ammo Data
+    .... A value of 0xff means infinite ammo
+    |+++|0x0 = [8-bit] Ammo | Girder
+    |+++|0x1 = [8-bit] Ammo | Super Sheep
+    |+++|0x2 = [8-bit] Ammo | Concrete Donkey
+    |+++|0x3 = [8-bit] Ammo | Old Woman
+    |+++|0x4 = [8-bit] Ammo | Gas Canister
+    |+++|0x5 = [8-bit] Ammo | Sheep
+    |+++|0x6 = [8-bit] Ammo | Flood
+    |+++|0x7 = [8-bit] Ammo | Homing Missile
+    |+++|0x8 = [8-bit] Ammo | Fire Punch
+    |+++|0x9 = [8-bit] Ammo | Prod
+    |+++|0xa = [8-bit] Ammo | Baseball Bat
+    |+++|0xb = [8-bit] Ammo | Shotgun
+    |+++|0xc = [8-bit] Ammo | Land Mine
+    |+++|0xd = [8-bit] Ammo | Banana Bomb
+    |+++|0xe = [8-bit] Ammo | Holy Hand Grenade
+    |+++|0xf = [8-bit] Ammo | Dynamite
+    |+++|0x10 = [8-bit] Ammo | Air Strike
+    |+++|0x11 = [8-bit] Ammo | Cluster Bomb
+    |+++|0x12 = [8-bit] Ammo | Grenade
+    |+++|0x13 = [8-bit] Ammo | Bubble Trouble
+    |+++|0x14 = [8-bit] Ammo | Unused
+    |+++|0x15 = [8-bit] Ammo | Bazooka
+    |+++|0x16 = [8-bit] Ammo | Bovine Blitz
+    |+++|0x17 = [8-bit] Ammo | Sniper Rifle
+    |+++|0x18 = [8-bit] Ammo | Sentry Gun
+    |+++|0x19 = [8-bit] Ammo | Poison Arrow
+    |+++|0x1a = [8-bit] Ammo | Unused
+    |+++|0x1b = [8-bit] Ammo | Tail Nail
+    |+++|0x1c = [8-bit] Ammo | Inflatable Scouser
+    |+++|0x1d = [8-bit] Ammo | Fatkins Strike
+    |+++|0x1e = [8-bit] Ammo | Alien Abduction
+    |+++|0x1f = [8-bit] Ammo | Starburst
+    |+++|0x20 = [8-bit] Ammo | Custom Weapon
+    |+++|0x21 = [8-bit] Ammo | Icarus Potion
+    |+++|0x22 = [8-bit] Ammo | Worm Select
+    |+++|0x23 = [8-bit] Ammo | Surrender
+    |+++|0x24 = [8-bit] Ammo | Skip Go
+    |+++|0x25 = [8-bit] Ammo | Jet Pack
+    |+++|0x26 = [8-bit] Ammo | Unused
+    |+++|0x27 = [8-bit] Ammo | Parachute
+    |+++|0x28 = [8-bit] Ammo | Ninja Rope
     """
 
-    WORM_INVENTORY_INSTANCES_ARRAY_1 = dword(0x989d6c)
+    WORM_AI_PARAMS_INSTANCES_ARRAY = (0x989da8)
     """
-    [32-bit Pointer] Worm Inventory Instances Array [1]
-    """
-
-    WORM_INVENTORY_INSTANCES_ARRAY_2 = dword(0x989d70)
-    """
-    [32-bit Pointer] Worm Inventory Instances Array [2]
-    """
-
-    WORM_INVENTORY_INSTANCES_ARRAY_3 = dword(0x989d74)
-    """
-    [32-bit Pointer] Worm Inventory Instances Array [3]
-    """
-
-    WORM_INVENTORY_INSTANCES_ARRAY_4 = dword(0x989d78)
-    """
-    [32-bit Pointer] Worm Inventory Instances Array [4]
-    """
-
-    WORM_INVENTORY_INSTANCES_ARRAY_5 = dword(0x989d7c)
-    """
-    [32-bit Pointer] Worm Inventory Instances Array [5]
-    """
-
-    WORM_INVENTORY_INSTANCES_ARRAY_6 = dword(0x989d80)
-    """
-    [32-bit Pointer] Worm Inventory Instances Array [6]
-    """
-
-    WORM_INVENTORY_INSTANCES_ARRAY_7 = dword(0x989d84)
-    """
-    [32-bit Pointer] Worm Inventory Instances Array [7]
-    """
-
-    WORM_INVENTORY_INSTANCES_ARRAY_8 = dword(0x989d88)
-    """
-    [32-bit Pointer] Worm Inventory Instances Array [8]
-    """
-
-    WORM_INVENTORY_INSTANCES_ARRAY_9 = dword(0x989d8c)
-    """
-    [32-bit Pointer] Worm Inventory Instances Array [9]
-    """
-
-    WORM_INVENTORY_INSTANCES_ARRAY_10 = dword(0x989d90)
-    """
-    [32-bit Pointer] Worm Inventory Instances Array [10]
-    """
-
-    WORM_INVENTORY_INSTANCES_ARRAY_11 = dword(0x989d94)
-    """
-    [32-bit Pointer] Worm Inventory Instances Array [11]
-    """
-
-    WORM_INVENTORY_INSTANCES_ARRAY_12 = dword(0x989d98)
-    """
-    [32-bit Pointer] Worm Inventory Instances Array [12]
-    """
-
-    WORM_INVENTORY_INSTANCES_ARRAY_13 = dword(0x989d9c)
-    """
-    [32-bit Pointer] Worm Inventory Instances Array [13]
-    """
-
-    WORM_INVENTORY_INSTANCES_ARRAY_14 = dword(0x989da0)
-    """
-    [32-bit Pointer] Worm Inventory Instances Array [14]
-    """
-
-    WORM_INVENTORY_INSTANCES_ARRAY_15 = dword(0x989da4)
-    """
-    [32-bit Pointer] Worm Inventory Instances Array [15]
-    """
-
-    WORM_AI_PARAMS_INSTANCES_ARRAY = dword(0x989da8)
-    """
-    [32-bit Pointer] Worm AI Params Instances Array [0]
+    [16x4 bytes] Worm AI Params Instances Array
     Setting this pointer to null will make CPU worms skip their turn (and crash the game on the next round)
-    +0x4
-    ++0x1c = [32-bit Pointer] AIParams
-    .. Contains data related to CPU-controlled worms AI
+    |0x0 = [32-bit Pointer] Worm AI Params Pointer
+    |+0x4
+    |++0x1c = [32-bit Pointer] AIParams
+    ... Contains data related to CPU-controlled worms AI
     """
 
-    WORM_AI_PARAMS_INSTANCES_ARRAY_1 = dword(0x989dac)
+    TEAM_DATA_INSTANCES_ARRAY = (0x989de8)
     """
-    [32-bit Pointer] Worm AI Params Instances Array [1]
-    """
-
-    WORM_AI_PARAMS_INSTANCES_ARRAY_2 = dword(0x989db0)
-    """
-    [32-bit Pointer] Worm AI Params Instances Array [2]
-    """
-
-    WORM_AI_PARAMS_INSTANCES_ARRAY_3 = dword(0x989db4)
-    """
-    [32-bit Pointer] Worm AI Params Instances Array [3]
-    """
-
-    WORM_AI_PARAMS_INSTANCES_ARRAY_4 = dword(0x989db8)
-    """
-    [32-bit Pointer] Worm AI Params Instances Array [4]
-    """
-
-    WORM_AI_PARAMS_INSTANCES_ARRAY_5 = dword(0x989dbc)
-    """
-    [32-bit Pointer] Worm AI Params Instances Array [5]
-    """
-
-    WORM_AI_PARAMS_INSTANCES_ARRAY_6 = dword(0x989dc0)
-    """
-    [32-bit Pointer] Worm AI Params Instances Array [6]
-    """
-
-    WORM_AI_PARAMS_INSTANCES_ARRAY_7 = dword(0x989dc4)
-    """
-    [32-bit Pointer] Worm AI Params Instances Array [7]
-    """
-
-    WORM_AI_PARAMS_INSTANCES_ARRAY_8 = dword(0x989dc8)
-    """
-    [32-bit Pointer] Worm AI Params Instances Array [8]
-    """
-
-    WORM_AI_PARAMS_INSTANCES_ARRAY_9 = dword(0x989dcc)
-    """
-    [32-bit Pointer] Worm AI Params Instances Array [9]
-    """
-
-    WORM_AI_PARAMS_INSTANCES_ARRAY_10 = dword(0x989dd0)
-    """
-    [32-bit Pointer] Worm AI Params Instances Array [10]
-    """
-
-    WORM_AI_PARAMS_INSTANCES_ARRAY_11 = dword(0x989dd4)
-    """
-    [32-bit Pointer] Worm AI Params Instances Array [11]
-    """
-
-    WORM_AI_PARAMS_INSTANCES_ARRAY_12 = dword(0x989dd8)
-    """
-    [32-bit Pointer] Worm AI Params Instances Array [12]
-    """
-
-    WORM_AI_PARAMS_INSTANCES_ARRAY_13 = dword(0x989ddc)
-    """
-    [32-bit Pointer] Worm AI Params Instances Array [13]
-    """
-
-    WORM_AI_PARAMS_INSTANCES_ARRAY_14 = dword(0x989de0)
-    """
-    [32-bit Pointer] Worm AI Params Instances Array [14]
-    """
-
-    WORM_AI_PARAMS_INSTANCES_ARRAY_15 = dword(0x989de4)
-    """
-    [32-bit Pointer] Worm AI Params Instances Array [15]
-    """
-
-    TEAM_DATA_INSTANCES_ARRAY = dword(0x989de8)
-    """
-    [32-bit Pointer] Team Data Instances Array [0]
+    [4x4 bytes] Team Data Instances Array
     (DRM::g_pTeamInstances)
-    +0x4
-    ++0x1c = [32-bit Pointer] TeamDataContainer
-    +++0x20 = [32-bit Pointer] Costume | Face ID
-    ++++0x0 = [ASCII] Face ID String
-    +++0x24 = [32-bit Pointer] Costume | Hand ID
-    ++++0x0 = [ASCII] Hand ID String
-    +++0x28 = [32-bit Pointer] Costume | Eyes ID
-    ++++0x0 = [ASCII] Eyes ID String
-    +++0x2c = [32-bit Pointer] Costume | Head ID
-    ++++0x0 = [ASCII] Head ID String
-    +++0x30 = [32-bit Pointer] Flag ID
-    ++++0x0 = [ASCII] Flag ID String
-    +++0x38 = [32-bit Pointer] Team Name
-    ++++0x0 = [ASCII] Team Name String
-    +++0x3c = [8-bit] [Boolean] Is Local?
-    +++0x3d = [8-bit] CPU Difficulty
-    ... 0x0 = Human
-    ... 0x1 = Bad
-    ... 0x2 = OK
-    ... 0x3 = Good
-    ... 0x4 = Very Good
-    ... 0x5 = Perfect
-    +++0x3f = [8-bit] [Boolean] Team Surrendered
-    +++0x41 = [8-bit] Grave Index?
-    +++0x43 = [8-bit] [Boolean] Is CPU Controlled
-    ... 0x0 = Human
-    ... 0x1 = CPU
-    +++0x45 = [8-bit] Allied Group
-    ... 0x1-0x4 = Alliance
+    |0x0 = [32-bit Pointer] Team Instance Pointer
+    |+0x4
+    |++0x1c = [32-bit Pointer] TeamDataContainer
+    |+++0x20 = [32-bit Pointer] Costume | Face ID
+    |++++0x0 = [ASCII] Face ID String
+    |+++0x24 = [32-bit Pointer] Costume | Hand ID
+    |++++0x0 = [ASCII] Hand ID String
+    |+++0x28 = [32-bit Pointer] Costume | Eyes ID
+    |++++0x0 = [ASCII] Eyes ID String
+    |+++0x2c = [32-bit Pointer] Costume | Head ID
+    |++++0x0 = [ASCII] Head ID String
+    |+++0x30 = [32-bit Pointer] Flag ID
+    |++++0x0 = [ASCII] Flag ID String
+    |+++0x38 = [32-bit Pointer] Team Name
+    |++++0x0 = [ASCII] Team Name String
+    |+++0x3c = [8-bit] [Boolean] Is Local?
+    |+++0x3d = [8-bit] CPU Difficulty
+    .... 0x0 = Human
+    .... 0x1 = Bad
+    .... 0x2 = OK
+    .... 0x3 = Good
+    .... 0x4 = Very Good
+    .... 0x5 = Perfect
+    |+++0x3f = [8-bit] [Boolean] Team Surrendered
+    |+++0x41 = [8-bit] Grave Index
+    |+++0x43 = [8-bit] [Boolean] Is CPU Controlled
+    .... 0x0 = Human
+    .... 0x1 = CPU
+    |+++0x45 = [8-bit] Allied Group
+    .... 0x1-0x4 = Alliance
     """
 
-    TEAM_DATA_INSTANCES_ARRAY_1 = dword(0x989dec)
+    TEAM_INSTANCES_INVENTORY_ARRAY = (0x989df8)
     """
-    [32-bit Pointer] Team Data Instances Array [1]
-    """
-
-    TEAM_DATA_INSTANCES_ARRAY_2 = dword(0x989df0)
-    """
-    [32-bit Pointer] Team Data Instances Array [2]
-    """
-
-    TEAM_DATA_INSTANCES_ARRAY_3 = dword(0x989df4)
-    """
-    [32-bit Pointer] Team Data Instances Array [3]
-    """
-
-    TEAM_INSTANCES_INVENTORY_ARRAY = dword(0x989df8)
-    """
-    [32-bit Pointer] Team Instances Inventory Array [0]
+    [4x4 bytes] Team Instances Inventory Array
     (DRM::g_pTeamInventoryInstances)
     This is the default starting inventory in missions.
     Note that the final ammo count for a given worm can be different, all inventory types are summed up as such:
     Final Inventory = Alliance Inventory + Team Inventory + Worm Inventory
-    +0x4
-    ++0x1c = [32-bit Pointer] WeaponInventory
-    +++0x14 = [41 bytes] [Array] Weapon Ammo Data
-    ... Refer to $0x989d68
+    |0x0 = [32-bit Pointer] Team Instance Inventory
+    |+0x4
+    |++0x1c = [32-bit Pointer] WeaponInventory
+    |+++0x14 = [41 bytes] [Array] Weapon Ammo Data
+    .... Refer to $0x989d68
     """
 
-    TEAM_INSTANCES_INVENTORY_ARRAY_1 = dword(0x989dfc)
+    TEAM_PERSIST_INSTANCES_ARRAY = (0x989e08)
     """
-    [32-bit Pointer] Team Instances Inventory Array [1]
-    """
-
-    TEAM_INSTANCES_INVENTORY_ARRAY_2 = dword(0x989e00)
-    """
-    [32-bit Pointer] Team Instances Inventory Array [2]
-    """
-
-    TEAM_INSTANCES_INVENTORY_ARRAY_3 = dword(0x989e04)
-    """
-    [32-bit Pointer] Team Instances Inventory Array [3]
-    """
-
-    TEAM_PERSIST_INSTANCES_ARRAY = dword(0x989e08)
-    """
-    [32-bit Pointer] Team Persist Instances Array [0]
+    [4x4 bytes] Team Persist Instances Array
     (DRM::g_pTeamPersistInstances)
     Most likely used for storing scores between rounds in multiplayer games
-    +0x4
-    ++0x1c = [32-bit Pointer] TeamPersistDataContainer
-    +++0x14 = [32-bit] Rounds Won
+    |0x0 = [32-bit Pointer] Team Persist Instance
+    |+0x4
+    |++0x1c = [32-bit Pointer] TeamPersistDataContainer
+    |+++0x14 = [32-bit] Rounds Won
     """
 
-    TEAM_PERSIST_INSTANCES_ARRAY_1 = dword(0x989e0c)
+    ALLIANCE_INSTANCES_INVENTORY_ARRAY = (0x989e18)
     """
-    [32-bit Pointer] Team Persist Instances Array [1]
-    """
-
-    TEAM_PERSIST_INSTANCES_ARRAY_2 = dword(0x989e10)
-    """
-    [32-bit Pointer] Team Persist Instances Array [2]
-    """
-
-    TEAM_PERSIST_INSTANCES_ARRAY_3 = dword(0x989e14)
-    """
-    [32-bit Pointer] Team Persist Instances Array [3]
-    """
-
-    ALLIANCE_INSTANCES_INVENTORY_ARRAY = dword(0x989e18)
-    """
-    [32-bit Pointer] Alliance Instances Inventory Array [0]
+    [4x4 bytes] Alliance Instances Inventory Array
     (DRM::g_pAllianceInventoryInstances)
     Shared inventory between teams of the same color.
     This is the default inventory when receiving ammo from crates in missions.
     All inventory types are summed up as such:
     Final Inventory = Alliance Inventory + Team Inventory + Worm Inventory
-    +0x4
-    ++0x1c = [32-bit Pointer] WeaponInventory
-    +++0x14 = [41 bytes] [Array] Weapon Ammo Data
-    ... Refer to $0x989d68
-    """
-
-    ALLIANCE_INSTANCES_INVENTORY_ARRAY_1 = dword(0x989e1c)
-    """
-    [32-bit Pointer] Alliance Instances Inventory Array [1]
-    """
-
-    ALLIANCE_INSTANCES_INVENTORY_ARRAY_2 = dword(0x989e20)
-    """
-    [32-bit Pointer] Alliance Instances Inventory Array [2]
-    """
-
-    ALLIANCE_INSTANCES_INVENTORY_ARRAY_3 = dword(0x989e24)
-    """
-    [32-bit Pointer] Alliance Instances Inventory Array [3]
+    |0x0 = [32-bit Pointer] Alliance Instance Inventory
+    |+0x4
+    |++0x1c = [32-bit Pointer] WeaponInventory
+    |+++0x14 = [41 bytes] [Array] Weapon Ammo Data
+    .... Refer to $0x989d68
     """
 
     CONTROLLER_STATE = byte(0x98a330)
@@ -640,8 +854,9 @@ class Memory:
     Bit7 = D-Pad Left
     """
 
-    START_OF_DYNAMIC_MEMORY = (0x9935a4)
+    DYNAMIC_MEMORY = (0x9935a4)
     """
+    [General Game Notes] Dynamic Memory
     ___________________
     Start of dynamic memory
     ___________________
@@ -729,7 +944,7 @@ class Memory:
     [32-bit Pointer] Hashmap | Crate.Index
     +0x4
     ++0x1c = [32-bit] Crate Index used to spawn crates in missions
-    ..0xffffffff = Default Value
+    .. 0xffffffff = Default Value
     """
 
     HASHMAP_LOCKSCHEMEROOTNSHOOT = dword(0xde7790)
@@ -3445,6 +3660,13 @@ class Memory:
     ... 0x0 = Locked
     ... 0x1 = Available
     ... 0x2 = Unlocked
+    """
+
+    HASHMAP_GIRDERTOTALNUMBERPLACED = dword(0xdebe94)
+    """
+    [32-bit Pointer] Hashmap | Girder.TotalNumberPlaced
+    +0x4
+    ++0x1c = [32-bit] Total number of Girders placed this game
     """
 
     HASHMAP_LOCKCHALLENGEJETPACK = dword(0xdebf6c)

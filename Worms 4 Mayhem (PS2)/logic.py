@@ -203,7 +203,7 @@ class Inventory:
             Memory.WORM_INVENTORY_INSTANCES_ARRAY,
             Memory.TEAM_INSTANCES_INVENTORY_ARRAY,
             Memory.ALLIANCE_INSTANCES_INVENTORY_ARRAY,
-        ][itype.value].address + (4 * index)
+        ][itype.value] + (4 * index)
         return dword(address) >> dword(0x4) >> dword(0x1c)
 
     @staticmethod
@@ -486,10 +486,24 @@ class Worm:
         def is_active(self):
             return self >> byte(0x12f)
 
+        @property
+        def using_icarus(self):
+            return self >> bit6(0x10c)
+
+        @property
+        def is_alien(self):
+            return self >> bit2(0x10d)
+
         def on_death(self):
             return (
                 (delta(self.health) != 0) &
                 (self.health == 0)
+            )
+
+        def on_revive(self):
+            return (
+                (delta(self.health) == 0) &
+                (self.health != 0)
             )
 
         def on_healed(self):
@@ -516,7 +530,7 @@ class Worm:
 
     @staticmethod
     def get_worm_array():
-        return Memory.WORM_DATA_INSTANCES_ARRAY
+        return dword(Memory.WORM_DATA_INSTANCES_ARRAY)
 
     def get_instance(self):
         if self.id == -1:
@@ -548,27 +562,26 @@ class Team:
 
         @property
         def is_local(self):
-            return self >> dword(0x20)
+            return self >> byte(0x3c)
 
         @property
         def is_ai_controlled(self):
-            return self >> dword(0x34)
+            return self >> byte(0x43)
 
         @property
         def skill(self):
-            return self >> byte(0x24)
+            return self >> byte(0x3d)
 
         @property
         def allied_group(self):
-            return self >> byte(0x3c)
-
+            return self >> byte(0x45)
 
     def __init__(self, id: int = -1) -> None:
         self.id = id
 
     @staticmethod
     def get_team_array():
-        return Memory.TEAM_DATA_INSTANCES_ARRAY
+        return dword(Memory.TEAM_DATA_INSTANCES_ARRAY)
 
     def get_instance(self):
         if self.id == -1:
@@ -585,13 +598,31 @@ class Team:
             >> Team.get_team_array() >> dword(0x4) >> dword(0x1c)
         )
 
-    @staticmethod
-    def get_starting_worm_count(team_id: int):
+    def get_starting_worm_count(self):
+        offset = [
+            0x54, 0xb8, 0x108, 0x178
+        ][self.id]
         return (
             XData.get_value("GM.GameInitData") 
-            >> dword([
-                0x38, 0x88, 0xd0, 0x11c
-            ][team_id])
+            >> dword(offset)
+        )
+
+    def get_handicap(self):
+        offset = [
+            0x18, 0xac, 0x118, 0x148
+        ][self.id]
+        return (
+            XData.get_value("GM.GameInitData") 
+            >> dword(offset)
+        )
+
+    def get_color(self):
+        offset = [
+            0x20, 0x84, 0x174, 0x150
+        ][self.id]
+        return (
+            XData.get_value("GM.GameInitData") 
+            >> dword(offset)
         )
 
 
@@ -607,13 +638,15 @@ class TeamPersist:
         def rounds_won(self):
             return self >> dword(0x14)
 
+        def on_round_win(self):
+            return self >> delta(dword(0x14)) < dword(0x14)
 
     def __init__(self, id: int = -1) -> None:
         self.id = id
 
     @staticmethod
     def get_team_array():
-        return  Memory.TEAM_PERSIST_INSTANCES_ARRAY
+        return  dword(Memory.TEAM_PERSIST_INSTANCES_ARRAY)
 
     def get_instance(self):
         if self.id == -1:
@@ -629,6 +662,88 @@ class TeamPersist:
             (XData.get_value("CurrentTeamIndex") * value(4))
             >> Team.get_team_array() >> dword(0x4) >> dword(0x1c)
         )
+
+
+class Wormpot:
+    class Effect:
+        EMPTY_REEL = 0x1
+        SUPER_EXPLOSIVES = 0x2
+        SUPER_CLUSTERS = 0x3
+        SUPER_ANIMALS = 0x4
+        SUPER_FIREARMS = 0x5
+        SUPER_HAND_TO_HAND = 0x6
+        WORMS_ONLY_DROWN = 0x7
+        DAVID_AND_GOLIATH = 0x8
+        MAX_FALL_DAMAGE = 0x9
+        DOUBLE_DAMAGE = 0xa
+        CRATES_EVERYWHERE = 0xb
+        SPECIALISTS = 0xc
+        NO_COWARDS = 0xd
+        MAX_HEALTH_DROPS = 0xe
+        WIND_AFFECTS_ALL = 0xf
+        ENERGY_OR_ENEMY = 0x10
+        CRATE_DROPS_ONLY = 0x11
+        STICKY_MODE = 0x12
+        SLIPPY_MODE = 0x13
+        LOW_GRAVITY = 0x14
+        NO_JUMPING = 0x15
+        TUG_O_WORMS = 0x16
+        WIND_AFFECTS_GUNS = 0x17
+        QUICK_WALK = 0x18
+        NO_BLIMP_VIEW = 0x19
+        MINE_RESPAWN = 0x1a
+        MULTIPLE_GIRDERS = 0x1b
+        DIM_MAK = 0x1c
+        NO_BOMBING = 0x1d
+        VAMPIRE = 0x1e
+        VITAL_WORM = 0x1f
+        SUPER_SECRET_WEAPONS = 0x20
+        DONOR_CARD = 0x21
+        GIRDERS_ONLY = 0x22
+        WIND_AFFECTS_WORMS = 0x23
+        JUMPING_ONLY = 0x24
+        ON_SHOT_ONE_KILL = 0x25
+
+    @staticmethod
+    def is_active(effect: int):
+        return XData.get_value("WormPot") >> byte({
+            Wormpot.Effect.SUPER_EXPLOSIVES: 0x3c,
+            Wormpot.Effect.SUPER_CLUSTERS: 0x3b,
+            Wormpot.Effect.SUPER_ANIMALS: 0x39,
+            Wormpot.Effect.SUPER_FIREARMS: 0x3a,
+            Wormpot.Effect.SUPER_HAND_TO_HAND: 0x38,
+            Wormpot.Effect.WORMS_ONLY_DROWN: 0x54,
+            Wormpot.Effect.DAVID_AND_GOLIATH: 0x37,
+            Wormpot.Effect.MAX_FALL_DAMAGE: 0x36,
+            Wormpot.Effect.DOUBLE_DAMAGE: 0x35,
+            Wormpot.Effect.CRATES_EVERYWHERE: 0x34,
+            Wormpot.Effect.SPECIALISTS: 0x33,
+            Wormpot.Effect.NO_COWARDS: 0x32,
+            Wormpot.Effect.MAX_HEALTH_DROPS: 0x31,
+            Wormpot.Effect.WIND_AFFECTS_ALL: 0x50,
+            Wormpot.Effect.ENERGY_OR_ENEMY: 0x2e,
+            Wormpot.Effect.CRATE_DROPS_ONLY: 0x2d,
+            Wormpot.Effect.STICKY_MODE: 0x43,
+            Wormpot.Effect.SLIPPY_MODE: 0x2c,
+            Wormpot.Effect.LOW_GRAVITY: 0x53,
+            Wormpot.Effect.NO_JUMPING: 0x52,
+            Wormpot.Effect.TUG_O_WORMS: 0x51,
+            Wormpot.Effect.WIND_AFFECTS_GUNS: 0x30,
+            Wormpot.Effect.QUICK_WALK: 0x4f,
+            Wormpot.Effect.NO_BLIMP_VIEW: 0x4e,
+            Wormpot.Effect.MINE_RESPAWN: 0x4d,
+            Wormpot.Effect.MULTIPLE_GIRDERS: 0x3e,
+            Wormpot.Effect.DIM_MAK: 0x47,
+            Wormpot.Effect.NO_BOMBING: 0x46,
+            Wormpot.Effect.VAMPIRE: 0x44,
+            Wormpot.Effect.VITAL_WORM: 0x3d,
+            Wormpot.Effect.SUPER_SECRET_WEAPONS: 0x42,
+            Wormpot.Effect.DONOR_CARD: 0x41,
+            Wormpot.Effect.GIRDERS_ONLY: 0x40,
+            Wormpot.Effect.WIND_AFFECTS_WORMS: 0x3f,
+            Wormpot.Effect.JUMPING_ONLY: 0x48,
+            Wormpot.Effect.ON_SHOT_ONE_KILL: 0x2f,
+        }[effect])
 
 
 class StringMap:
@@ -813,7 +928,7 @@ class Worms4Mayhem:
     def number_of_teams():
         return (
             XData.get_value("GM.GameInitData") 
-            >> dword(0x5c)
+            >> dword(0xd8)
         )
 
     @staticmethod
@@ -825,3 +940,37 @@ class Worms4Mayhem:
             (delta(counter) != counter),
         )
 
+    @staticmethod
+    def generate_multiplayer_challenge(ach: Achievement, scheme_name: str, land_name: str, gamemode: str = "stdvs,wormpot", skill = 5, player_worms = 4, enemy_worms = 4, wormpot = []):
+        mission = Mission(0, Mission.Type.MULTIPLAYER, name=gamemode, script=gamemode, key="", time_bonus=0, teams=[])
+        scheme = XData.get_value("FE.LastSchemeUserSelected")
+        land = XData.get_value("WXD.Level.Current")
+        if land_name[-1] == "*":
+            land_name = land_name[:-1]
+        else:
+            land_name = f"{land_name}\0"
+        ach.add_core(group(
+            mission.is_loaded(),
+            Worms4Mayhem.number_of_teams() == 2,
+            remember(scheme),
+            string_equals(0x0, f"{scheme_name}\0", transform=lambda val: recall() >> val),
+            remember(land),
+            string_equals(0x0, land_name, transform=lambda val: recall() >> val),
+            *(
+                Wormpot.is_active(effect) == value(1)
+                for effect in wormpot
+            ),
+        ))
+        for team_id in range(2):
+            team_persist = TeamPersist(team_id).get_instance()
+            team = Team(team_id).get_instance()
+            enemy_team = Team(team_id ^ 1).get_instance()
+            ach.add_alt(group(
+                Team(team_id).get_starting_worm_count() == player_worms,
+                Team(team_id ^ 1).get_starting_worm_count() == enemy_worms,
+                Team(team_id).get_handicap() == 0,
+                Team(team_id ^ 1).get_handicap() == 0,
+                team.is_ai_controlled == 0,
+                enemy_team.skill >= skill,
+                trigger(team_persist.on_round_win()),
+            ))
