@@ -1085,7 +1085,7 @@ class Worms4MayhemSet(AchievementSet):
     # Multiplayer      #
     ####################
 
-    @achievement()
+    @achievement(657840)
     def multiplayer_wormwigs(self, ach: Achievement):
         return Worms4Mayhem.generate_multiplayer_challenge(
             ach,
@@ -1097,7 +1097,7 @@ class Worms4MayhemSet(AchievementSet):
             wormpot=[]
         )
 
-    @achievement()
+    @achievement(657841)
     def multiplayer_specialists(self, ach: Achievement):
         return Worms4Mayhem.generate_multiplayer_challenge(
             ach,
@@ -1113,7 +1113,7 @@ class Worms4MayhemSet(AchievementSet):
             ]
         )
 
-    @achievement()
+    @achievement(657842)
     def multiplayer_mystery(self, ach: Achievement):
         return Worms4Mayhem.generate_multiplayer_challenge(
             ach,
@@ -1129,7 +1129,7 @@ class Worms4MayhemSet(AchievementSet):
             ]
         )
 
-    @achievement()
+    @achievement(657843)
     def multiplayer_holy_grail(self, ach: Achievement):
         return Worms4Mayhem.generate_multiplayer_challenge(
             ach,
@@ -1145,7 +1145,7 @@ class Worms4MayhemSet(AchievementSet):
             ]
         )
 
-    @achievement()
+    @achievement(657844)
     def multiplayer_dim_mak(self, ach: Achievement):
         return Worms4Mayhem.generate_multiplayer_challenge(
             ach,
@@ -1161,7 +1161,7 @@ class Worms4MayhemSet(AchievementSet):
             ]
         )
 
-    @achievement()
+    @achievement(657845)
     def multiplayer_shopping(self, ach: Achievement):
         return Worms4Mayhem.generate_multiplayer_challenge(
             ach,
@@ -1177,7 +1177,7 @@ class Worms4MayhemSet(AchievementSet):
             ]
         )
 
-    @achievement()
+    @achievement(657846)
     def multiplayer_homelands(self, ach: Achievement):
         return Worms4Mayhem.generate_multiplayer_challenge(
             ach,
@@ -1189,7 +1189,7 @@ class Worms4MayhemSet(AchievementSet):
             wormpot=[]
         )
 
-    @achievement()
+    @achievement(657847)
     def multiplayer_survivor(self, ach: Achievement):
         return Worms4Mayhem.generate_multiplayer_challenge(
             ach,
