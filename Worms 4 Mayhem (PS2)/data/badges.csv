@@ -1,0 +1,80 @@
+id,name,background,foreground,border,icon
+642019,Worms University,bg_book.png,Levels/TUTORIAL01.png,,MISSION COMPLETE.png
+642020,Amazing Field Trip,bg_book.png,Levels/STORY_DESTRUCTANDSERVE.png,,MISSION COMPLETE.png
+642021,Crash Landing,bg_book.png,Levels/STORY_NICETOSIEGEYOU.png,,MISSION COMPLETE.png
+642022,Come Back You Thieving Varmints!,bg_book.png,Levels/STORY_HIGHNOONHIJINX.png,,MISSION COMPLETE.png
+642023,Still Nothing That Cannot Be Fixed,bg_book.png,Levels/STORY_GIBBONTAKE.png,,MISSION COMPLETE.png
+642024,This Place Gives Me the Creeps,bg_book.png,Levels/STORY_VALLEYOFTHEDINOWORMS.png,,MISSION COMPLETE.png
+642889,time_bonus_construction,bg_book.png,Levels/STORY_DESTRUCTANDSERVE.png,,Icon_Challenge.png
+642890,time_bonus_camelot,bg_book.png,Levels/STORY_NICETOSIEGEYOU.png,,Icon_Challenge.png
+642891,time_bonus_wild_west,bg_book.png,Levels/STORY_HIGHNOONHIJINX.png,,Icon_Challenge.png
+642892,time_bonus_arabian,bg_book.png,Levels/STORY_GIBBONTAKE.png,,Icon_Challenge.png
+642893,time_bonus_prehistoric,bg_book.png,Levels/STORY_DESTRUCTANDSERVE.png,,Icon_Challenge.png
+642899,challenge_completion,Levels/CHALLENGE10.png,Icon_Training.png,border.png,MISSION COMPLETE.png
+642901,deathmatch_completion,Levels/DEATHMATCH10.png,Icon_Deathmatch.png,border.png,MISSION COMPLETE.png
+642900,challenge_time_bonus,Levels/CHALLENGE10.png,Icon_Training.png,border.png,Icon_Challenge.png
+642902,deathmatch_time_bonus,Levels/DEATHMATCH10.png,Icon_Deathmatch.png,border.png,Icon_Challenge.png
+642894,Back to the Future,Levels/DESTRUCTANDSERVE.png,Weapons/secretweapon.png,border.png,
+642895,Eggs of the Easter Worm,Levels/NICETOSIEGEYOU.png,Weapons/secretweapon.png,border.png,
+642896,Crappy Situation,Levels/TINCANWALLY.png,Weapons/secretweapon.png,border.png,
+642897,All Eggs In the Same Basket,Levels/CARPETCAPERS.png,Weapons/secretweapon.png,border.png,
+642898,Explosive Taste,Levels/ESCAPEFROMTREEREX.png,Weapons/secretweapon.png,border.png,
+642025,Me-Me-Me!,bg_default.png,Icon_Speechtest.png,border.png,coin.png
+642026,Cartographer,bg_default.png,Icon_LandscapeMenu.png,border.png,coin.png
+642027,Tips Fedora,bg_default.png,hat.png,border.png,coin.png
+642028,Classy Glasses,bg_default.png,glasses.png,border.png,coin.png
+642029,One Size Fits All,bg_default.png,hands.png,border.png,coin.png
+642030,Stache On the Dash,bg_default.png,stache.png,border.png,coin.png
+642031,Fancy Arsenal,bg_default.png,Weapons/hollyhandgrenade.png,border.png,coin.png
+642032,All Action,bg_default.png,Icon_Options_Game.png,border.png,coin.png
+642033,unlocks_sets,bg_default.png,cyber.png,border.png,coin.png
+642135,Bronze Damage,NOLEVEL.png,Icon_WeaponPower.png,border.png,Icon_BigBronze.png
+642136,Silver Damage,NOLEVEL.png,Icon_WeaponPower.png,border.png,Icon_BigSilver.png
+642137,Gold Damage,NOLEVEL.png,Icon_WeaponPower.png,border.png,Icon_BigGold.png
+642138,Body Count,NOLEVEL.png,kill.png,border.png,
+642139,3 Bagger,NOLEVEL.png,Icon_Grave01.png,border.png,Icon_BigSilver.png
+642140,4 Bagger,NOLEVEL.png,Icon_Grave01.png,border.png,Icon_BigGold.png
+642141,Barrel Buster,NOLEVEL.png,Icon_BarrelObjects.png,border.png,
+642142,Hot Foot,NOLEVEL.png,Icon_DudMinesON.png,border.png,
+642143,Big Blast,NOLEVEL.png,explosives.png,border.png,
+642144,Rocketeer,NOLEVEL.png,Weapons/jetpack.png,border.png,
+642145,Animal Lover,NOLEVEL.png,animals.png,border.png,
+642146,Magic Bullet,NOLEVEL.png,Weapons/shotgun.png,border.png,
+642147,Greedy Worm,NOLEVEL.png,crates.png,border.png,
+642148,Weapon Specialist,NOLEVEL.png,Weapons/bazooka.png,border.png,
+642149,The Beast Within,NOLEVEL.png,Weapons/madcowstrike.png,border.png,
+642150,Take Pride in Your Achievements,NOLEVEL.png,Icon_Victorys01.png,border.png,
+648990,Safety First,Levels/DINERMIGHT.png,,border.png,Icon_Victory.png
+648987,Preparing the Terrain,Levels/SNEAKYBRIDGETHIEVES.png,,border.png,Icon_Victory.png
+648988,building_site_saboteurs,Levels/BUILDINGSITESABOTEURS.png,,border.png,Icon_Victory.png
+648991,the_crate_escape,Levels/THECRATEESCAPE.png,,border.png,Icon_Victory.png
+648989,destruct_and_serve,Levels/DESTRUCTANDSERVE.png,,border.png,Icon_Victory.png
+649252,storm_the_castle,Levels/STORMTHECASTLE.png,,border.png,Icon_Victory.png
+649534,the_windy_wizard,Levels/THEWINDYWIZARD.png,,border.png,Icon_Victory.png
+649535,Rope in the Hood,Levels/ROBINTHEHOOD.png,,border.png,Icon_Victory.png
+649536,joust_about_it,Levels/JOUSTABOUTIT.png,,border.png,Icon_Victory.png
+649537,nice_to_siege_you,Levels/NICETOSIEGEYOU.png,,border.png,Icon_Victory.png
+656322,mine_all_mine,Levels/MINEALLMINE.png,,border.png,Icon_Victory.png
+656323,ghost_hill_graveyard,Levels/GHOSTHILLGRAVEYARD.png,,border.png,Icon_Victory.png
+656324,It Looks Like it Could Rain,Levels/TINCANWALLY.png,,border.png,Icon_Victory.png
+656325,Flood of the J.C Van Dam,Levels/DOOMCANYON.png,,border.png,Icon_Victory.png
+656326,The Worm the Bad and the Ugly,Levels/HIGHNOONHIJINX.png,,border.png,Icon_Victory.png
+656327,turkish_delights,Levels/TURKISHDELIGHTS.png,,border.png,Icon_Victory.png
+656328,no_room_for_error,Levels/NOROOMFORERROR.png,,border.png,Icon_Victory.png
+656329,carpet_capers,Levels/CARPETCAPERS.png,,border.png,Icon_Victory.png
+656330,traitorous_waters,Levels/TRAITOROUSWATERS.png,,border.png,Icon_Victory.png
+656331,Ninja Warrior,Levels/GIBBONTAKE.png,,border.png,Icon_Victory.png
+656332,Flying on Fossil Fuel,Levels/FASTFOODDINO.png,,border.png,Icon_Victory.png
+656333,An Angel Lost His Wings,Levels/ESCAPEFROMTREEREX.png,,border.png,Icon_Victory.png
+656334,chute_to_victory,Levels/CHUTETOVICTORY.png,,border.png,Icon_Victory.png
+656335,the_land_that_worms_forgot,Levels/THELANDTHATWORMSFORGOT.png,,border.png,Icon_Victory.png
+656336,Meet the Engineer,Levels/VALLEYOFTHEDINOWORMS.png,,border.png,Icon_Victory.png
+642034,Wholesome Coins Are Worth Half a Coin,NOLEVEL.png,wormpot.png,border.png,coin.png
+657840,Comes Mega Responsibilities,Levels/WORMWIGSBIGRIGJIG.png,,border.png,Icon_Multi.png
+657841,multiplayer_specialists,Levels/DEATHMATCH10.png,,border.png,Icon_Multi.png
+657842,It's a Mystery to Everyone,Levels/CHALLENGE06.png,,border.png,Icon_Multi.png
+657843,Holy Weapon of Mass Destruction,Levels/NICETOSIEGEYOU.png,,border.png,Icon_Multi.png
+657844,Finger of Doom,Levels/DOOMCANYON.png,,border.png,Icon_Multi.png
+657845,Bizarre Bazaar,Levels/CARPETCAPERS.png,,border.png,Icon_Multi.png
+657846,multiplayer_homelands,Levels/LEVEL CAMELOT.png,,border.png,Icon_Multi.png
+657847,multiplayer_survivor,Levels/DEATHMATCH05.png,,border.png,Icon_Multi.png
