@@ -1177,6 +1177,22 @@ class Worms4MayhemSet(AchievementSet):
             ]
         )
 
+    @achievement(657986)
+    def multiplayer_vampire(self, ach: Achievement):
+        return Worms4Mayhem.generate_multiplayer_challenge(
+            ach,
+            scheme_name="FE.Scheme.Strategy",
+            land_name="Multi.DinerMight",
+            skill=5,
+            player_worms=1,
+            enemy_worms=6,
+            wormpot=[
+                Wormpot.Effect.VAMPIRE,
+                Wormpot.Effect.DAVID_AND_GOLIATH,
+                Wormpot.Effect.CRATES_EVERYWHERE,
+            ]
+        )
+
     @achievement(657846)
     def multiplayer_homelands(self, ach: Achievement):
         return Worms4Mayhem.generate_multiplayer_challenge(

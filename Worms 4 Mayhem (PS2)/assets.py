@@ -548,6 +548,13 @@ achievements = OrderedDict({
         points=5,
         badge="750844",
     ),
+    657986: Achievement(
+        id=657986,
+        title="""All You Can Eat""",
+        description="""Win a 1 vs 6 worms Multiplayer Deathmatch against a Level 5 CPU team on "Diner Might" with the "Strategy" game style and Wormpot effects "Vampire", "David And Goliath" and "Crates Everywhere" (No Handicap)""",
+        points=5,
+        badge="750924",
+    ),
     657846: Achievement(
         id=657846,
         title="""multiplayer_homelands""",
