@@ -137,7 +137,7 @@ achievements = OrderedDict({
     ),
     642897: Achievement(
         id=642897,
-        title="""All Eggs In the Same Basket""",
+        title="""All Eggs in the Same Basket""",
         description="""Discover the "Hidden Crate" Easter Egg""",
         points=3,
         badge="750808",
@@ -186,7 +186,7 @@ achievements = OrderedDict({
     ),
     642030: Achievement(
         id=642030,
-        title="""Stache On the Dash""",
+        title="""Stache on the Dash""",
         description="""Buy every Worm Mustaches from the shop""",
         points=5,
         badge="750780",
@@ -410,7 +410,7 @@ achievements = OrderedDict({
     ),
     656324: Achievement(
         id=656324,
-        title="""It Looks Like it Could Rain""",
+        title="""It Looks Like It Could Rain""",
         description="""Complete "Tin Can Wally" in no more than 8 player turns""",
         points=25,
         badge="750826",
