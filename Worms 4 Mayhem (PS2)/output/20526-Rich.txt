@@ -1,9 +1,9 @@
 Lookup:Level
-0x1=👥Deathmatch Multiplayer
-0x2=👥Deathmatch Multiplayer
-0x3=👥Survivor Multiplayer
-0x4=👥Destruction Multiplayer
-0x5=👥Statue Defend Multiplayer
+0x1=👥Multiplayer Deathmatch
+0x2=👥Multiplayer Deathmatch
+0x3=👥Multiplayer Survivor
+0x4=👥Multiplayer Destruction
+0x5=👥Multiplayer Statue Defend
 0x6=🎓Worminkle University
 0x7=🎓Unsporting Behaviour
 0x8=🎓Mike's Secret Laboratory

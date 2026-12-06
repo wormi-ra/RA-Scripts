@@ -9,7 +9,7 @@ id,name,background,foreground,border,icon
 642890,time_bonus_camelot,bg_book.png,Levels/STORY_NICETOSIEGEYOU.png,,Icon_Challenge.png
 642891,time_bonus_wild_west,bg_book.png,Levels/STORY_HIGHNOONHIJINX.png,,Icon_Challenge.png
 642892,time_bonus_arabian,bg_book.png,Levels/STORY_GIBBONTAKE.png,,Icon_Challenge.png
-642893,time_bonus_prehistoric,bg_book.png,Levels/STORY_DESTRUCTANDSERVE.png,,Icon_Challenge.png
+642893,time_bonus_prehistoric,bg_book.png,Levels/STORY_VALLEYOFTHEDINOWORMS.png,,Icon_Challenge.png
 642899,challenge_completion,Levels/CHALLENGE10.png,Icon_Training.png,border.png,MISSION COMPLETE.png
 642901,deathmatch_completion,Levels/DEATHMATCH10.png,Icon_Deathmatch.png,border.png,MISSION COMPLETE.png
 642900,challenge_time_bonus,Levels/CHALLENGE10.png,Icon_Training.png,border.png,Icon_Challenge.png

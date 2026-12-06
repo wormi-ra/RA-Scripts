@@ -1,9 +1,9 @@
 Index,Type,Name,Time Bonus,Script,Key
-0,Multiplayer,Deathmatch Multiplayer,,stdvs,
-1,Multiplayer,Deathmatch Multiplayer,,"stdvs,wormpot",
-2,Multiplayer,Survivor Multiplayer,,Survivor,
-3,Multiplayer,Destruction Multiplayer,,MultiplayerDestruction,
-4,Multiplayer,Statue Defend Multiplayer,,StatueDefend,
+0,Multiplayer,Multiplayer Deathmatch,,stdvs,
+1,Multiplayer,Multiplayer Deathmatch,,"stdvs,wormpot",
+2,Multiplayer,Multiplayer Survivor,,Survivor,
+3,Multiplayer,Multiplayer Destruction,,MultiplayerDestruction,
+4,Multiplayer,Multiplayer Statue Defend,,StatueDefend,
 0,Tutorial,Worminkle University,,Tutorial1,Tutorial.1
 1,Tutorial,Unsporting Behaviour,,Tutorial2,Tutorial.2
 2,Tutorial,Mike's Secret Laboratory,,Tutorial3,Tutorial.3
